@@ -198,7 +198,8 @@ This builds the installer, copies it to `public/downloads/Notchage-Setup.exe` wi
 
 - A browser test downloads the file through the button and checks its size and SHA-256 against `latest.json`.
 - Only `public/downloads/*.exe` is git-ignored: the installer is a build output and too big for a normal git repository. `latest.json` (version, size, SHA-256) is small, so commit it: a deploy that builds from git then still shows the right details.
-- **Hosting size limits.** The installer is about 116 MB. Some free static hosts cap a single file at 100 MB. If yours does, upload the installer elsewhere (for example a GitHub Release) and build the site with `NEXT_PUBLIC_INSTALLER_URL=<that url>`: the buttons then point there. The SHA-256 shown still comes from `latest.json`, so run `npm run release` first.
+- **Where the installer is hosted.** The 116 MB file is git-ignored, so a site that deploys from git has no copy of it and the link would 404. Host it somewhere public and tell the release which URL to use: `INSTALLER_URL=<url> npm run release` writes it into `latest.json` as `url`, and the buttons link there. Commit `latest.json`. This project uses a **public downloads-only repo**, `Khenpaler/notchage-downloads`, because the source repo is private and a release on a private repo is not downloadable by visitors. `NEXT_PUBLIC_INSTALLER_URL` overrides it at build time.
+- **Releasing a new version:** bump `version` in `package.json`, run `npm run dist`, upload `dist/Notchage-Setup-<version>.exe` as a release of the downloads repo (`gh release create v<version> ... --repo Khenpaler/notchage-downloads`), run `INSTALLER_URL=<that asset url> npm run release`, then commit and push `latest.json`.
 - The installer is **not code-signed**, so Windows SmartScreen warns on first run. The page says so next to the button.
 
 ## Tests

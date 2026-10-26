@@ -19,7 +19,10 @@ fs.copyFileSync(source, path.join(outDir, name))
 
 const bytes = fs.statSync(source).size
 const sha256 = crypto.createHash('sha256').update(fs.readFileSync(source)).digest('hex')
-fs.writeFileSync(path.join(outDir, 'latest.json'), JSON.stringify({ file: name, version: pkg.version, bytes, sha256, builtAt: new Date().toISOString() }, null, 2))
+// Where the installer is hosted when it is NOT served by the site itself (the file is too big for git and for some hosts).
+// Set INSTALLER_URL when releasing, for example the versioned URL of a release asset. The landing page links there.
+const url = process.env.INSTALLER_URL || undefined
+fs.writeFileSync(path.join(outDir, 'latest.json'), JSON.stringify({ file: name, version: pkg.version, bytes, sha256, url, builtAt: new Date().toISOString() }, null, 2))
 
 console.log(`wrote ${path.join(outDir, name)} (${(bytes / 1048576).toFixed(1)} MB)`)
 console.log(`sha256 ${sha256}`)

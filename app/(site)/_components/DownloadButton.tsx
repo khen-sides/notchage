@@ -6,6 +6,7 @@ interface Latest {
   version: string
   bytes: number
   sha256: string
+  url?: string
 }
 
 // Written by `npm run release`. Read at build time, so the exported page carries the real size and checksum.
@@ -17,10 +18,12 @@ function readLatest(): Latest | null {
   }
 }
 
-// A host that caps file size can serve the installer from elsewhere: set NEXT_PUBLIC_INSTALLER_URL at build time.
+// Where the button points: NEXT_PUBLIC_INSTALLER_URL if set at build time, else the url written into latest.json
+// (an installer hosted elsewhere), else the copy served by this site. The 116 MB file is git-ignored, so a site that
+// deploys from git has no local copy: it needs one of the first two.
 export function getInstaller() {
   const latest = readLatest()
-  const href = process.env.NEXT_PUBLIC_INSTALLER_URL || (latest ? `/downloads/${latest.file}` : null)
+  const href = process.env.NEXT_PUBLIC_INSTALLER_URL || latest?.url || (latest ? `/downloads/${latest.file}` : null)
   return { latest, href }
 }
 

@@ -42,7 +42,7 @@ Use MSIX unless you want to publish before reserving the name or hosting is easi
 
 ## Route B: EXE or MSI
 
-1. Build and publish the installer at a versioned HTTPS URL that will never change, for example a GitHub Release asset: `https://github.com/<you>/<repo>/releases/download/v0.1.0/Notchage-Setup-0.1.0.exe`. Do not use a "latest" link, because the file behind it changes.
+1. Build and publish the installer at a versioned HTTPS URL that will never change, for example the release asset this project already has: `https://github.com/Khenpaler/notchage-downloads/releases/download/v0.1.0/Notchage-Setup-0.1.0.exe`. Do not use a "latest" link, because the file behind it changes.
 2. Run `npm run dist`. The installer is `dist/Notchage-Setup-0.1.0.exe`.
 3. In the submission, **Packages**: paste the URL, architecture x64, app type EXE, language English, and **installer parameters `/S`** (silent install is required).
 4. Fill the rest from LISTING.md, including the license terms (required for this route), then submit.

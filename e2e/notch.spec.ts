@@ -154,19 +154,29 @@ test.describe('landing page (/)', () => {
     expect(await brightness(page, 'a.btn-primary', 'color')).toBeLessThan(60)
   })
 
-  test('the download button serves the installer that was built', async ({ page }) => {
+  test('the download button serves the installer that was built', async ({ page, request }) => {
     const latestFile = path.join('public', 'downloads', 'latest.json')
     test.skip(!fs.existsSync(latestFile), 'no installer built yet: run npm run release')
     const latest = JSON.parse(fs.readFileSync(latestFile, 'utf8'))
+    const expectedHref = latest.url ?? `/downloads/${latest.file}`
 
     await page.goto('/')
     const link = page.getByRole('link', { name: 'Download for Windows' }).first()
-    await expect(link).toHaveAttribute('href', `/downloads/${latest.file}`)
+    await expect(link).toHaveAttribute('href', expectedHref)
     // the nav carries a Download link to the same file, and the SmartScreen note sits next to the hero button
-    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Download' })).toHaveAttribute('href', `/downloads/${latest.file}`)
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Download' })).toHaveAttribute('href', expectedHref)
     await expect(page.getByText('Windows SmartScreen will warn')).toBeVisible()
     await page.getByText('Verify the download').click()
     await expect(page.getByText(latest.sha256)).toBeVisible()
+
+    if (latest.url) {
+      // Hosted elsewhere: the link must really answer, with a file of the size the manifest promises. This is the check
+      // that would have caught a download link that 404s once the site is deployed.
+      const head = await request.fetch(latest.url, { method: 'HEAD' })
+      expect(head.status(), `${latest.url} should be downloadable`).toBe(200)
+      expect(Number(head.headers()['content-length'])).toBe(latest.bytes)
+      return
+    }
 
     const [download] = await Promise.all([page.waitForEvent('download'), link.click()])
     expect(download.suggestedFilename()).toBe(latest.file)

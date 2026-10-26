@@ -1,8 +1,8 @@
 {
   "file": "Notchage-Setup.exe",
-  "version": "0.1.0",
-  "bytes": 121777939,
-  "sha256": "0fdeaedf9abd385de318c107e0120611073bedb57b431b1cb613f1bcedafdb3d",
-  "url": "https://github.com/Khenpaler/notchage-downloads/releases/download/v0.1.0/Notchage-Setup-0.1.0.exe",
-  "builtAt": "2026-10-26T08:04:14.760Z"
+  "version": "0.2.0",
+  "bytes": 121801671,
+  "sha256": "10c0a94e626ce3eda5ea12e8930f7719dab12e1445003a3155229084d9ff4cbc",
+  "url": "https://github.com/Khenpaler/notchage-downloads/releases/download/v0.2.0/Notchage-Setup-0.2.0.exe",
+  "builtAt": "2026-10-26T09:24:47.697Z"
 }

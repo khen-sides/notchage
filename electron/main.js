@@ -1,0 +1,319 @@
+const { app, BrowserWindow, globalShortcut, ipcMain, screen } = require('electron')
+const fs = require('fs')
+const path = require('path')
+const { readAllSessions, displayName } = require('./agents')
+const { createStaticServer } = require('./static-server')
+const { readCodexUsage } = require('./providers/codex')
+const { DEFAULTS, normalize, loadSettings, saveSettings } = require('./settings')
+const { readToken, readPlan, readFeed, fetchUsage, backoffMs } = require('./usage')
+const { inRect, collapsedRect } = require('./hover')
+
+const DEV = !!process.env.NOTCH_DEV
+const PORT = Number(process.env.NOTCH_PORT) || 3334
+const POLL_MS = 5 * 60 * 1000
+const REST_POLL_MS = 10 * 60 * 1000
+const MIN_REFRESH_GAP_MS = 60 * 1000
+// While Claude Code's own numbers (the status line feed) are this fresh, the usage endpoint is not called at all.
+const FEED_FRESH_MS = 30 * 60 * 1000
+const WIDTH = 300
+const HEIGHT = 360
+const EDGE_MARGIN = 16
+// The minimized notch ignores the mouse entirely so it never blocks tabs under it; it expands after a short rest on it.
+const DWELL_MS = 350
+const LEAVE_MS = 300
+// After a position change the notch jumps away from the pointer; stay open this long so it can be followed.
+const MOVE_GRACE_MS = 4000
+// Registered globally, so it overrides Ctrl+H (Find & Replace) in every other app while the notch runs.
+const TOGGLE_KEY = 'Control+H'
+
+let win
+let timer
+let failures = 0
+let manualShown = false
+let expanded = false
+let capturing = false
+let notchHeight = 200
+let dwellSince = 0
+let awaySince = 0
+let graceUntil = 0
+let hoverTimer
+let polling = false
+let lastAttempt = 0
+let feedAt = 0
+let codexAt = 0
+let sessionTimer
+let settings = DEFAULTS
+let state = { usage: null, plan: null, error: null, updatedAt: null, sessions: [], agentUsage: {}, settings }
+
+// Serve out/ over loopback so Next's absolute /_next paths resolve; file:// would break them.
+function serveStatic() {
+  const server = createStaticServer(path.join(__dirname, '..', 'out'))
+  return new Promise((resolve) => server.listen(PORT, '127.0.0.1', resolve))
+}
+
+// Last good reading survives a restart, so a rate limit at launch shows greyed numbers instead of dashes.
+const cacheFile = () => path.join(app.getPath('userData'), 'usage-cache.json')
+const settingsFile = () => path.join(app.getPath('userData'), 'settings.json')
+
+function loadCache() {
+  try {
+    const { usage, plan, updatedAt } = JSON.parse(fs.readFileSync(cacheFile(), 'utf8'))
+    state = { ...state, usage, plan, updatedAt }
+  } catch {
+    // first run or unreadable cache: start empty
+  }
+}
+
+function saveCache() {
+  try {
+    fs.writeFileSync(cacheFile(), JSON.stringify({ usage: state.usage, plan: state.plan, updatedAt: state.updatedAt }))
+  } catch {
+    // cache is a convenience, never fatal
+  }
+}
+
+function publish(next) {
+  state = { ...state, ...next }
+  win?.webContents.send('state', state)
+}
+
+const feedFresh = () => Date.now() - feedAt < FEED_FRESH_MS
+
+// Local file read, no network: Claude Code's own numbers, written by the status line tap after each reply.
+function pollFeed() {
+  if (!settings.agents.claude) return
+  const feed = readFeed()
+  if (!feed || feed.updatedAt === feedAt) return
+  feedAt = feed.updatedAt
+  failures = 0
+  publish({
+    usage: { ...feed.usage, credits: state.usage?.credits ?? null },
+    plan: readPlan(),
+    error: null,
+    updatedAt: feed.updatedAt,
+  })
+  saveCache()
+}
+
+// Codex logs its limits in each rollout file, so this is a local read too.
+function pollCodexUsage() {
+  if (!settings.agents.codex) {
+    if (state.agentUsage.codex) publish({ agentUsage: {} })
+    return
+  }
+  const codex = readCodexUsage()
+  if (!codex || codex.updatedAt === codexAt) return
+  codexAt = codex.updatedAt
+  publish({ agentUsage: { ...state.agentUsage, codex: { ...codex.usage, plan: codex.plan, updatedAt: codex.updatedAt } } })
+}
+
+// Never stacks a second request on an in-flight one, never fetches twice within a minute, and never when the feed is fresh.
+function refreshNow() {
+  if (polling || feedFresh() || Date.now() - lastAttempt < MIN_REFRESH_GAP_MS) return
+  clearTimeout(timer)
+  poll()
+}
+
+function notifyDone(names) {
+  win?.webContents.send('done', names)
+}
+
+function positionWindow() {
+  if (!win) return
+  const d = screen.getPrimaryDisplay().bounds
+  const x = settings.position === 'left' ? d.x + EDGE_MARGIN : settings.position === 'right' ? d.x + d.width - WIDTH - EDGE_MARGIN : d.x + Math.round((d.width - WIDTH) / 2)
+  win.setPosition(x, d.y)
+}
+
+function showNotch() {
+  if (!win || win.isVisible()) return
+  win.showInactive()
+  // Numbers may be up to REST_POLL_MS old; refresh when shown, but never while backing off a failure.
+  if (failures === 0 && Date.now() - (state.updatedAt || 0) > POLL_MS) refreshNow()
+}
+
+function setCapture(on) {
+  if (on === capturing) return
+  capturing = on
+  win.setIgnoreMouseEvents(!on)
+}
+
+function expand() {
+  expanded = true
+  dwellSince = 0
+  awaySince = 0
+  win.webContents.send('expand')
+}
+
+function collapse() {
+  expanded = false
+  dwellSince = 0
+  setCapture(false)
+  win.webContents.send('collapse')
+}
+
+const fullRect = (b) => ({ x: b.x, y: b.y, width: b.width, height: Math.min(notchHeight, b.height) })
+
+// No mouse hook: sample the pointer. The window only catches the mouse while the pointer is over the visible notch,
+// so the transparent rest of it never blocks anything. A short rest on the minimized pill expands it.
+function watchHover() {
+  if (!win?.isVisible()) return
+  const now = Date.now()
+  const p = screen.getCursorScreenPoint()
+  const b = win.getBounds()
+  if (settings.display === 'always') {
+    if (!expanded) expand()
+    setCapture(inRect(p, fullRect(b)))
+    return
+  }
+  if (!expanded) {
+    if (!inRect(p, collapsedRect(b))) dwellSince = 0
+    else if (!dwellSince) dwellSince = now
+    else if (now - dwellSince >= DWELL_MS) expand()
+    return
+  }
+  const over = inRect(p, fullRect(b))
+  setCapture(over)
+  if (over) awaySince = 0
+  else if (!awaySince) awaySince = now
+  else if (now - awaySince >= LEAVE_MS && now >= graceUntil) collapse()
+}
+
+function hideNotch() {
+  if (!win?.isVisible()) return
+  collapse()
+  win.hide()
+}
+
+// Ctrl+H hides until the next new session starts; a hidden notch still plays done alerts, it just stays away.
+// Pressing it again shows the notch and keeps it even with no sessions running.
+function toggleShown() {
+  if (win.isVisible()) {
+    manualShown = false
+    hideNotch()
+  } else {
+    manualShown = true
+    showNotch()
+  }
+}
+
+// Local file reads only, so this polls far faster than the network usage call; only changes are pushed.
+function pollSessions() {
+  pollFeed()
+  pollCodexUsage()
+  const sessions = readAllSessions(settings.agents)
+  if (JSON.stringify(sessions) === JSON.stringify(state.sessions)) return
+  // busy -> idle on the same session means the agent finished its turn; a session that just vanished is not "done".
+  const wasBusy = new Set(state.sessions.filter((s) => s.status === 'busy').map((s) => s.id))
+  const finished = sessions.filter((s) => s.status === 'idle' && wasBusy.has(s.id))
+  const known = new Set(state.sessions.map((s) => s.id))
+  const started = sessions.some((s) => !known.has(s.id))
+  publish({ sessions })
+  // Following the terminals: a new session shows the notch, and with none left it rests out of sight.
+  if (settings.followSessions) {
+    if (started) showNotch()
+    else if (sessions.length === 0 && !manualShown) hideNotch()
+  }
+  if (finished.length) {
+    notifyDone(finished.map(displayName))
+    if (failures === 0) refreshNow()
+  }
+}
+
+// On failure keep the last good numbers; the UI greys them out and shows the error.
+async function poll() {
+  if (polling) return
+  if (feedFresh() || !settings.agents.claude) {
+    clearTimeout(timer)
+    timer = setTimeout(poll, REST_POLL_MS)
+    return
+  }
+  polling = true
+  lastAttempt = Date.now()
+  // Rest: with nothing running, usage barely changes, so poll rarely; it is refreshed when shown or when a session finishes.
+  let wait = state.sessions.some((s) => s.status === 'busy') ? POLL_MS : REST_POLL_MS
+  try {
+    publish({ usage: await fetchUsage(readToken()), plan: readPlan(), error: null, updatedAt: Date.now() })
+    saveCache()
+    failures = 0
+  } catch (err) {
+    failures += 1
+    wait = backoffMs(failures, err.retryAfterMs)
+    publish({ error: err.message })
+  }
+  polling = false
+  clearTimeout(timer)
+  timer = setTimeout(poll, wait)
+}
+
+// Merges a partial change from the settings screen, saves it, and applies it right away.
+function applySettings(partial) {
+  const prev = settings
+  settings = normalize({ ...prev, ...partial, agents: { ...prev.agents, ...(partial?.agents || {}) } })
+  saveSettings(settingsFile(), settings)
+  if (settings.position !== prev.position) graceUntil = Date.now() + MOVE_GRACE_MS
+  positionWindow()
+  publish({ settings })
+  if (prev.display === 'always' && settings.display !== 'always') collapse()
+  if (settings.agents.claude && !prev.agents.claude) refreshNow()
+  pollSessions()
+  if (!settings.followSessions) showNotch()
+  else if (state.sessions.length === 0 && !manualShown) hideNotch()
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: WIDTH,
+    height: HEIGHT,
+    x: 0,
+    y: 0,
+    frame: false,
+    transparent: true,
+    hasShadow: false,
+    resizable: false,
+    skipTaskbar: true,
+    focusable: false,
+    show: false,
+    alwaysOnTop: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, autoplayPolicy: 'no-user-gesture-required' },
+  })
+  win.setAlwaysOnTop(true, 'screen-saver')
+  win.setIgnoreMouseEvents(true)
+  positionWindow()
+  win.loadURL(DEV ? 'http://localhost:3333/notch' : `http://127.0.0.1:${PORT}/notch`)
+}
+
+if (!app.requestSingleInstanceLock()) app.quit()
+
+app.whenReady().then(async () => {
+  if (!DEV) await serveStatic()
+  settings = loadSettings(settingsFile())
+  state = { ...state, settings }
+  loadCache()
+  createWindow()
+  pollFeed()
+  poll()
+  pollSessions()
+  if (!settings.followSessions) showNotch()
+  sessionTimer = setInterval(pollSessions, 5000)
+  hoverTimer = setInterval(watchHover, 100)
+  globalShortcut.register(TOGGLE_KEY, toggleShown)
+  globalShortcut.register('Control+Alt+T', () => notifyDone(['test-session-1']))
+})
+
+ipcMain.handle('get-state', () => state)
+ipcMain.on('settings', (_e, partial) => {
+  if (partial && typeof partial === 'object') applySettings(partial)
+})
+// The page reports how tall the visible notch is, so only that area catches the mouse.
+ipcMain.on('notch-height', (_e, h) => {
+  if (Number.isFinite(h)) notchHeight = Math.max(40, Math.min(HEIGHT, Math.ceil(h)))
+})
+
+app.on('will-quit', () => {
+  clearTimeout(timer)
+  clearInterval(sessionTimer)
+  clearInterval(hoverTimer)
+  globalShortcut.unregisterAll()
+})
+app.on('window-all-closed', () => app.quit())

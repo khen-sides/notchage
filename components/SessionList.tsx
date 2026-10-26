@@ -1,0 +1,30 @@
+import { formatAgo } from '@/app/format'
+import { AGENT_LABELS } from '@/app/types'
+import type { Session } from '@/app/types'
+
+const MAX_SESSIONS = 5
+
+interface Props {
+  sessions: Session[]
+  now: number
+}
+
+export default function SessionList({ sessions, now }: Props) {
+  // Tag each row with its agent only when more than one agent is running, otherwise it is just noise.
+  const mixed = new Set(sessions.map((s) => s.agent)).size > 1
+
+  return (
+    <ul className='border-t border-white/10 pb-2 pt-2 text-[11px]'>
+      {sessions.length === 0 && <li className='text-white/50'>No agent sessions running</li>}
+      {sessions.slice(0, MAX_SESSIONS).map((s) => (
+        <li key={s.id} className='flex items-center gap-2 py-0.5' title={s.cwd}>
+          <span className={`size-2 shrink-0 rounded-full ${s.status === 'busy' ? 'dot-busy bg-white' : 'bg-white/30'}`} />
+          <span className={`truncate ${s.status === 'busy' ? '' : 'text-white/60'}`}>{s.name}</span>
+          {mixed && <span className='shrink-0 rounded bg-white/10 px-1 text-[9px] text-white/60'>{AGENT_LABELS[s.agent]}</span>}
+          <span className='ml-auto shrink-0 text-white/60'>{s.status === 'busy' ? 'working' : formatAgo(s.updatedAt, now)}</span>
+        </li>
+      ))}
+      {sessions.length > MAX_SESSIONS && <li className='pt-0.5 text-white/60'>+{sessions.length - MAX_SESSIONS} more</li>}
+    </ul>
+  )
+}

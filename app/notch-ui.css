@@ -1,0 +1,178 @@
+.notch {
+  border-radius: 0 0 22px 22px;
+  clip-path: inset(0 102px calc(100% - 26px) 102px round 0 0 13px 13px);
+  transition:
+    clip-path 180ms ease-out,
+    opacity 180ms ease-out;
+}
+
+/* "On hover" display: invisible until the pointer rests on the top edge, then it opens as usual. */
+.notch[data-mode='hover']:not([data-open='true']) {
+  opacity: 0;
+}
+
+.notch[data-open='true'] {
+  clip-path: inset(0 0 0 0 round 0 0 22px 22px);
+}
+
+/* Minimized: a 96x26 pill showing only the logo. On hover the rings fade in and slide to the corners (px-9 header padding = 36px). */
+.ring-slot,
+.status-slot {
+  transition:
+    transform 180ms ease-out,
+    opacity 180ms ease-out;
+}
+
+.ring-slot {
+  opacity: 0;
+}
+
+.status-slot {
+  transform: translateY(-10px);
+}
+
+.notch[data-open='true'] .ring-slot {
+  opacity: 1;
+}
+
+.notch[data-open='true'] .status-slot {
+  transform: none;
+}
+
+.notch[data-open='true'] .ring-slot-l {
+  transform: translateX(-36px);
+}
+
+.notch[data-open='true'] .ring-slot-r {
+  transform: translateX(36px);
+}
+
+.notch:not([data-open='true']) .done-label {
+  display: none;
+}
+
+.dot-busy {
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Claude mascot: idle it breathes and blinks; while a session is busy it marches and flaps. transform only. */
+.claude-logo {
+  overflow: visible;
+  animation: logo-bob 3.4s ease-in-out infinite;
+}
+
+.claude-logo .eye,
+.claude-logo .arm,
+.claude-logo .leg {
+  transform-box: fill-box;
+}
+
+.claude-logo .eye {
+  transform-origin: center;
+  animation: logo-blink 4.6s ease-in-out infinite;
+}
+
+.claude-logo .arm-l {
+  transform-origin: 100% 50%;
+}
+
+.claude-logo .arm-r {
+  transform-origin: 0% 50%;
+}
+
+.claude-logo[data-busy='true'] {
+  animation: logo-bob 0.5s ease-in-out infinite;
+}
+
+.claude-logo[data-busy='true'] .arm-l {
+  animation: arm-flap-l 0.5s ease-in-out infinite alternate;
+}
+
+.claude-logo[data-busy='true'] .arm-r {
+  animation: arm-flap-r 0.5s ease-in-out infinite alternate;
+}
+
+.claude-logo[data-busy='true'] .leg-a {
+  animation: leg-step 0.25s ease-in-out infinite alternate;
+}
+
+.claude-logo[data-busy='true'] .leg-b {
+  animation: leg-step 0.25s ease-in-out infinite alternate-reverse;
+}
+
+/* Codex cloud: bobs like the Claude mascot; while busy the prompt underscore blinks. */
+.codex-logo {
+  overflow: visible;
+  animation: logo-bob 3.4s ease-in-out infinite;
+}
+
+.codex-logo[data-busy='true'] {
+  animation: logo-bob 0.8s ease-in-out infinite;
+}
+
+.codex-logo[data-busy='true'] .cursor {
+  animation: cursor-blink 0.8s steps(1) infinite;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes logo-bob {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes logo-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes arm-flap-l {
+  to {
+    transform: rotate(28deg);
+  }
+}
+
+@keyframes arm-flap-r {
+  to {
+    transform: rotate(-28deg);
+  }
+}
+
+@keyframes leg-step {
+  to {
+    transform: translateY(-0.8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notch,
+  .ring-slot,
+  .status-slot {
+    transition: none;
+  }
+
+  .dot-busy,
+  .claude-logo,
+  .claude-logo *,
+  .codex-logo,
+  .codex-logo * {
+    animation: none !important;
+  }
+}

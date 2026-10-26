@@ -1,0 +1,61 @@
+import type { RefObject } from 'react'
+
+import Ring from '@/components/Ring'
+import SessionList from '@/components/SessionList'
+import SettingsPanel from '@/components/SettingsPanel'
+import StatusIndicator from '@/components/StatusIndicator'
+import UsageDetails from '@/components/UsageDetails'
+import UsagePanel from '@/components/UsagePanel'
+
+import type { NotchState, SettingsChange } from '@/app/types'
+import type { View } from '@/app/useNotch'
+
+export interface NotchViewProps {
+  state: NotchState
+  now: number
+  open: boolean
+  done: string[] | null
+  view: View
+  setView: (view: View) => void
+  toggleDetails: () => void
+  onSettingsChange: (change: SettingsChange) => void
+  notchRef?: RefObject<HTMLDivElement | null>
+}
+
+// Pure and prop-driven so the Electron window, the landing page demo and the static tour frames all render the same UI.
+export default function NotchView({ state, now, open, done, view, setView, toggleDetails, onSettingsChange, notchRef }: NotchViewProps) {
+  const { usage, error, sessions, agentUsage, settings } = state
+  const busy = sessions.filter((s) => s.status === 'busy').length
+  const codexRings = settings.ringAgent === 'codex'
+  const ringUsage = codexRings ? (agentUsage.codex ?? null) : usage
+  const ringError = codexRings ? null : error
+
+  return (
+    <main className='flex justify-center'>
+      <div ref={notchRef} className='notch w-[300px] bg-black px-5 pt-1.5 text-white' data-open={open} data-mode={settings.display}>
+        <div className='flex h-[34px] items-center justify-between px-9'>
+          <button type='button' onDoubleClick={toggleDetails} aria-label='Double-click for all usage details' className='ring-slot ring-slot-l rounded-full'>
+            <Ring window={ringUsage?.session ?? null} stale={!!ringError} />
+          </button>
+          <StatusIndicator agent={settings.ringAgent} done={done} busy={busy} error={!!error} />
+          <button type='button' onDoubleClick={toggleDetails} aria-label='Double-click for all usage details' className='ring-slot ring-slot-r rounded-full'>
+            <Ring window={ringUsage?.weekly ?? null} stale={!!ringError} />
+          </button>
+        </div>
+        {view === 'details' && <UsagePanel state={state} now={now} />}
+        {view === 'settings' && <SettingsPanel settings={settings} onChange={onSettingsChange} onBack={() => setView('main')} />}
+        {view === 'main' && (
+          <>
+            <UsageDetails usage={ringUsage} error={ringError} now={now} />
+            <SessionList sessions={sessions} now={now} />
+            <div className='flex justify-end pb-2'>
+              <button type='button' onClick={() => setView('settings')} className='text-[11px] text-white/50 hover:text-white'>
+                ⚙ Settings
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  )
+}

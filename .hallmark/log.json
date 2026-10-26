@@ -1,0 +1,9 @@
+[
+  {
+    "date": "2026-10-26",
+    "macrostructure": "Workbench",
+    "theme": "Cobalt",
+    "enrichment": "none (live notch demo is the visual)",
+    "brief": "Notchage landing page: a Windows notch for AI coding agents, with an interactive demo and a Playwright recording"
+  }
+]

@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+@import '../notch-ui.css';
+
+/* The Electron window is transparent and never scrolls; only the notch itself paints. */
+html,
+body {
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}

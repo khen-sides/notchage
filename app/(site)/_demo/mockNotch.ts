@@ -1,0 +1,141 @@
+import { AGENT_LABELS } from '@/app/types'
+import type { AgentId, NotchState, Session, Settings, SettingsChange, UsageData } from '@/app/types'
+
+const HOUR = 3_600_000
+const iso = (ms: number) => new Date(ms).toISOString()
+
+// Sound is off by default here: a visitor should not get speech out of their speakers unprompted.
+export const DEMO_SETTINGS: Settings = {
+  display: 'minimized',
+  position: 'center',
+  followSessions: true,
+  sound: false,
+  ringAgent: 'claude',
+  agents: { claude: true, codex: true, opencode: true },
+}
+
+function usageData(session: number, weekly: number, now: number): UsageData {
+  const s = { percent: session, resetsAt: iso(now + 1.7 * HOUR) }
+  const w = { percent: weekly, resetsAt: iso(now + 2.4 * 24 * HOUR) }
+  return {
+    session: s,
+    weekly: w,
+    limits: [
+      { kind: 'session', ...s, severity: 'normal', scope: null },
+      { kind: 'weekly_all', ...w, severity: 'normal', scope: null },
+    ],
+    credits: null,
+  }
+}
+
+// Sample numbers only. Nothing on the landing page is read from a real account.
+export function sampleState(now = Date.now()): NotchState {
+  return {
+    usage: usageData(26, 59, now),
+    plan: 'team',
+    error: null,
+    updatedAt: now,
+    sessions: [{ id: 'claude:docs-site-4', agent: 'claude', name: 'docs-site-4', cwd: '', status: 'idle', entrypoint: 'cli', updatedAt: now - 12 * 60_000 }],
+    agentUsage: { codex: { ...usageData(38, 12, now), plan: 'plus', updatedAt: now } },
+    settings: DEMO_SETTINGS,
+  }
+}
+
+const NAMES: Record<AgentId, string[]> = {
+  claude: ['api-server-12', 'checkout-flow-7', 'mobile-app-3'],
+  codex: ['billing-service', 'web-client'],
+  opencode: ['Fix login redirect'],
+}
+
+const displayName = (s: Session) => (s.agent === 'claude' ? s.name : `${AGENT_LABELS[s.agent]} ${s.name}`)
+const bump = (u: UsageData, session: number, weekly: number): UsageData => usageData(Math.min(100, (u.session?.percent ?? 0) + session), Math.min(100, (u.weekly?.percent ?? 0) + weekly), Date.now())
+
+export interface DemoControls {
+  startSession: (agent: AgentId) => void
+  finishSession: () => void
+  expand: () => void
+  collapse: () => void
+  reset: () => void
+}
+
+export interface MockNotch {
+  bridge: Window['notch']
+  controls: DemoControls
+}
+
+// Stands in for Electron's main process: it owns the state, applies settings, and fires the same events
+// (state, done, expand, collapse) that the real window.notch bridge does, so the real notch UI runs unchanged in a browser.
+export function createMockNotch(): MockNotch {
+  let state = sampleState()
+  let counter = 0
+  const started: Record<AgentId, number> = { claude: 0, codex: 0, opencode: 0 }
+  const stateListeners = new Set<(s: NotchState) => void>()
+  const doneListeners = new Set<(names: string[]) => void>()
+  const expandListeners = new Set<() => void>()
+  const collapseListeners = new Set<() => void>()
+
+  // A disabled agent's sessions are hidden, as in the real app.
+  const view = (): NotchState => ({ ...state, sessions: state.sessions.filter((s) => state.settings.agents[s.agent]) })
+  const publish = () => stateListeners.forEach((cb) => cb(view()))
+  const subscribe = <T,>(set: Set<T>, cb: T) => {
+    set.add(cb)
+    return () => {
+      set.delete(cb)
+    }
+  }
+
+  const expand = () => expandListeners.forEach((cb) => cb())
+  const collapse = () => collapseListeners.forEach((cb) => cb())
+
+  const bridge: Window['notch'] = {
+    getState: () => Promise.resolve(view()),
+    onState: (cb) => subscribe(stateListeners, cb),
+    onDone: (cb) => subscribe(doneListeners, cb),
+    onExpand: (cb) => subscribe(expandListeners, cb),
+    onCollapse: (cb) => subscribe(collapseListeners, cb),
+    setSettings: (change: SettingsChange) => {
+      const prev = state.settings
+      state = { ...state, settings: { ...prev, ...change, agents: { ...prev.agents, ...change.agents } } }
+      publish()
+      if (state.settings.display === 'always') expand()
+      else if (prev.display === 'always') collapse()
+    },
+    reportHeight: () => {},
+  }
+
+  const controls: DemoControls = {
+    startSession: (agent) => {
+      const names = NAMES[agent]
+      const name = names[started[agent] % names.length]
+      started[agent] += 1
+      counter += 1
+      const session: Session = { id: `${agent}:${name}-${counter}`, agent, name, cwd: '', status: 'busy', entrypoint: 'cli', updatedAt: Date.now() }
+      state = { ...state, sessions: [session, ...state.sessions] }
+      publish()
+    },
+    finishSession: () => {
+      const running = state.sessions.find((s) => s.status === 'busy')
+      if (!running) return
+      const finished: Session = { ...running, status: 'idle', updatedAt: Date.now() }
+      // Working costs usage: the numbers move a little each time a session finishes.
+      const usage = running.agent === 'claude' && state.usage ? bump(state.usage, 2, 1) : state.usage
+      const codex = running.agent === 'codex' && state.agentUsage.codex ? { ...state.agentUsage.codex, ...bump(state.agentUsage.codex, 3, 1) } : state.agentUsage.codex
+      state = { ...state, usage, agentUsage: { ...state.agentUsage, codex }, sessions: state.sessions.map((s) => (s.id === running.id ? finished : s)) }
+      publish()
+      doneListeners.forEach((cb) => cb([displayName(finished)]))
+    },
+    expand,
+    collapse,
+    reset: () => {
+      state = sampleState()
+      counter = 0
+      started.claude = 0
+      started.codex = 0
+      started.opencode = 0
+      publish()
+      collapse()
+    },
+  }
+
+  return { bridge, controls }
+}

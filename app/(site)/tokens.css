@@ -1,0 +1,44 @@
+/* Hallmark tokens · theme: Cobalt (cool engineered paper, one cobalt signal)
+ * Light: paper band cool light · display grotesk-sans (Space Grotesk) · accent electric cobalt (hue ~256)
+ * Dark follows the system setting: same hues, lightness and chroma move (paper 15%, ink 94%, accent lighter and softer),
+ * higher surfaces are lighter, and accent-ink flips to the dark paper so text on the accent stays readable.
+ * Every colour and font on the landing page references one of these names; none is written inline.
+ */
+@theme {
+  --color-paper: oklch(98.5% 0.004 250);
+  --color-paper-2: oklch(96% 0.006 252);
+  --color-rule: oklch(90% 0.008 255);
+  --color-ink: oklch(24% 0.02 258);
+  --color-body: oklch(34% 0.018 257);
+  --color-muted: oklch(46% 0.016 257);
+  --color-accent: oklch(58% 0.2 256);
+  --color-accent-ink: oklch(98.5% 0.004 250);
+  --color-graphite: oklch(21% 0.016 260);
+  --color-graphite-ink: oklch(94% 0.006 255);
+  --color-graphite-muted: oklch(74% 0.01 258);
+  --color-graphite-rule: oklch(32% 0.016 260);
+  --font-display: var(--font-space-grotesk), 'Segoe UI', system-ui, sans-serif;
+  --font-sans: var(--font-inter), 'Segoe UI', system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, Consolas, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: oklch(15% 0.012 258);
+    --color-paper-2: oklch(19% 0.014 258);
+    --color-rule: oklch(30% 0.014 258);
+    --color-ink: oklch(94% 0.006 255);
+    --color-body: oklch(80% 0.01 256);
+    --color-muted: oklch(68% 0.014 257);
+    --color-accent: oklch(66% 0.17 256);
+    --color-accent-ink: oklch(15% 0.012 258);
+    --color-graphite: oklch(11% 0.012 260);
+    --color-graphite-ink: oklch(94% 0.006 255);
+    --color-graphite-muted: oklch(74% 0.01 258);
+    --color-graphite-rule: oklch(26% 0.014 260);
+  }
+}

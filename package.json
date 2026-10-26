@@ -1,0 +1,56 @@
+{
+  "name": "notchage",
+  "version": "0.1.0",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"next dev -p 3333\" \"wait-on http://localhost:3333 && cross-env NOTCH_DEV=1 electron .\"",
+    "build": "next build",
+    "start": "next build && electron .",
+    "dist": "next build && electron-builder --win",
+    "test": "node --test electron/usage.test.js electron/sessions.test.js electron/hover.test.js electron/settings.test.js electron/providers/providers.test.js electron/static-server.test.js",
+    "test:e2e": "playwright test",
+    "demo": "next build && playwright test -c playwright.demo.config.ts && node scripts/finish-demo.js && next build",
+    "release": "npm run dist && node scripts/copy-installer.js && next build"
+  },
+  "build": {
+    "appId": "dev.khen.notchage",
+    "files": [
+      "electron/**",
+      "out/**",
+      "!out/index.*",
+      "!out/demo*",
+      "!out/404*",
+      "!out/_not-found*",
+      "!out/downloads/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "perMachine": false,
+      "oneClick": true
+    },
+    "productName": "Notchage"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "concurrently": "^10.0.6",
+    "cross-env": "^10.1.0",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.18.0",
+    "next": "^16.4.3",
+    "postcss": "^8.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "wait-on": "^9.5.1"
+  },
+  "description": "A notch at the top of the screen that shows Claude usage limits and running Claude Code sessions.",
+  "author": "Khen Harold Paler"
+}

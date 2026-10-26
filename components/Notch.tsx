@@ -1,0 +1,24 @@
+'use client'
+
+import NotchView from '@/components/NotchView'
+
+import { useNotch } from '@/app/useNotch'
+
+// The live notch: state comes from the window.notch bridge, which Electron's preload (or the landing page's mock) provides.
+export default function Notch() {
+  const { state, now, open, done, view, setView, toggleDetails, notchRef } = useNotch()
+
+  return (
+    <NotchView
+      state={state}
+      now={now}
+      open={open}
+      done={done}
+      view={view}
+      setView={setView}
+      toggleDetails={toggleDetails}
+      onSettingsChange={(change) => window.notch.setSettings(change)}
+      notchRef={notchRef}
+    />
+  )
+}

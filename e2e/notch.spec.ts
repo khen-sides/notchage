@@ -109,6 +109,19 @@ test.describe('landing page (/)', () => {
     await expect(page).toHaveURL(/#agents$/)
   })
 
+  test('has a browser tab icon and a home-screen icon that really load', async ({ page, request }) => {
+    for (const path of ['/', '/privacy']) {
+      await page.goto(path)
+      for (const rel of ['icon', 'apple-touch-icon']) {
+        const href = await page.locator(`link[rel="${rel}"]`).first().getAttribute('href')
+        expect(href, `${path} should declare a ${rel}`).toBeTruthy()
+        const response = await request.get(new URL(href!, page.url()).toString())
+        expect(response.status(), `${rel} on ${path}`).toBe(200)
+        expect(response.headers()['content-type']).toBe('image/png')
+      }
+    }
+  })
+
   test('has a privacy policy, linked from the footer, that says what is sent', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click()

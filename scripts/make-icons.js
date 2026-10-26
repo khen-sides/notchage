@@ -31,13 +31,18 @@ const OUTPUTS = [
   ['build/appx/Square150x150Logo.png', 150, 150, 'mark', null],
   ['build/appx/Wide310x150Logo.png', 310, 150, 'wide', null],
   ['store/art/box-art-1080.png', 1080, 1080, 'plate', INK],
+  // The landing page's tab icon and home-screen icon. Next.js turns these files into <link rel="icon"> tags.
+  ['app/(site)/icon.png', 512, 512, 'mark', null],
+  ['app/(site)/apple-icon.png', 180, 180, 'square', null],
 ]
 
 function html(kind, width, height, background) {
   const body =
     kind === 'wide'
       ? `<div style="width:${width}px;height:${height}px;display:flex;align-items:center;justify-content:center"><div style="width:${height - 16}px;height:${height - 16}px">${mark()}</div></div>`
-      : kind === 'plate'
+      : kind === 'square'
+        ? `<div style="width:${width}px;height:${height}px">${mark(false)}</div>`
+        : kind === 'plate'
         ? `<div style="width:${width}px;height:${height}px;display:flex;align-items:center;justify-content:center"><div style="width:${Math.round(width * 0.64)}px;height:${Math.round(width * 0.64)}px">${mark()}</div></div>`
         : `<div style="width:${width}px;height:${height}px">${mark()}</div>`
   return `<!doctype html><html><body style="margin:0;background:${background ?? 'transparent'}">${body}</body></html>`

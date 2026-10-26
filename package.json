@@ -34,7 +34,8 @@
     },
     "nsis": {
       "perMachine": false,
-      "oneClick": true,
+      "oneClick": false,
+      "license": "build/license.txt",
       "artifactName": "Notchage-Setup-${version}.${ext}",
       "shortcutName": "Notchage",
       "uninstallDisplayName": "Notchage"

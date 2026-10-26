@@ -1,0 +1,30 @@
+Notchage - security and privacy FAQ
+
+Please read this before installing. Clicking "I Agree" installs Notchage for your Windows user only. It does not ask for administrator rights.
+
+Is it safe?
+Notchage runs on your PC and has no accounts, no analytics and no servers of its own. The developer receives nothing from it. This installer is not code-signed yet, so Windows SmartScreen may warn that the publisher is unknown. Download it only from the official Notchage site or its GitHub releases page.
+
+What does it read on my PC?
+- Claude Code: the session files in ~\.claude\sessions (session name, folder, working or idle), an optional usage file you set up yourself, and the Claude Code login file ~\.claude\.credentials.json.
+- Claude Code closed sessions: the end of a session's conversation file in ~\.claude\projects, only to find its title.
+- Codex: the session logs in ~\.codex\sessions, for the project folder and the usage limits.
+- OpenCode: its local database, opened read-only, for session titles and folders.
+Anything you typed to an AI agent or it replied can sit in those files. Notchage does not store, show or send it.
+
+What does it send over the internet?
+Nothing goes to the developer. Only when the optional usage file is missing or older than 30 minutes, it makes one HTTPS request to api.anthropic.com for your Claude usage numbers, using your own Claude Code sign-in token. The token goes to Anthropic and nowhere else, and it is never written down or logged. If you have never signed in to Claude Code, no request is made.
+
+What does it run?
+Only when you click a closed session, it opens a new terminal in that session's folder and runs "claude --resume" with the session id. It never closes or changes a window or program that is already open.
+
+What does it store?
+Three small files in its data folder (%APPDATA%\notchage): your settings, the last usage numbers, and up to 10 closed sessions from the last 24 hours. Turn off "Remember closed sessions" in Settings to stop that list. Uninstalling removes the program; delete that folder to remove the files.
+
+Does it start with Windows?
+No. Start it from the Start menu. Quit it from its tray icon.
+
+Not affiliated
+Notchage is an independent tool. It is not made by, affiliated with or endorsed by Anthropic, OpenAI or the OpenCode project. Claude, Codex and OpenCode are names of their respective owners.
+
+Full privacy policy: the Privacy page on the Notchage site.

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, screen } = require('electron')
+const { app, BrowserWindow, globalShortcut, ipcMain, Menu, nativeImage, screen, Tray } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const { readAllSessions, displayName } = require('./agents')
@@ -23,6 +23,8 @@ const DWELL_MS = 350
 const LEAVE_MS = 300
 // After a position change the notch jumps away from the pointer; stay open this long so it can be followed.
 const MOVE_GRACE_MS = 4000
+// On launch with no agent running, the notch opens for this long so a new user can see the app started.
+const WELCOME_MS = 8000
 // Registered globally, so it overrides Ctrl+H (Find & Replace) in every other app while the notch runs.
 const TOGGLE_KEY = 'Control+H'
 
@@ -36,6 +38,7 @@ let notchHeight = 200
 let dwellSince = 0
 let awaySince = 0
 let graceUntil = 0
+let tray
 let hoverTimer
 let polling = false
 let lastAttempt = 0
@@ -237,9 +240,15 @@ async function poll() {
     saveCache()
     failures = 0
   } catch (err) {
-    failures += 1
-    wait = backoffMs(failures, err.retryAfterMs)
-    publish({ error: err.message })
+    if (err.code === 'NO_LOGIN') {
+      // Claude is not set up on this PC: show no usage and no error, and look again rarely.
+      wait = REST_POLL_MS
+      publish({ error: null })
+    } else {
+      failures += 1
+      wait = backoffMs(failures, err.retryAfterMs)
+      publish({ error: err.message })
+    }
   }
   polling = false
   clearTimeout(timer)
@@ -259,6 +268,27 @@ function applySettings(partial) {
   pollSessions()
   if (!settings.followSessions) showNotch()
   else if (state.sessions.length === 0 && !manualShown) hideNotch()
+}
+
+// The only way to see the app is running, and to quit it, without opening Task Manager.
+function createTray() {
+  const icon = nativeImage.createFromPath(path.join(__dirname, '..', 'build', 'icon.png')).resize({ width: 16, height: 16 })
+  tray = new Tray(icon)
+  tray.setToolTip('Notchage')
+  tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Show or hide the notch', click: toggleShown }, { type: 'separator' }, { label: 'Quit Notchage', click: () => app.quit() }]))
+  tray.on('click', toggleShown)
+}
+
+// With no agent running the notch would stay hidden and the app would look like it did nothing.
+// So it opens briefly on launch. Starting an agent or using Ctrl+H takes over from there.
+function welcome() {
+  if (state.sessions.length > 0 || !settings.followSessions) return
+  graceUntil = Date.now() + WELCOME_MS
+  showNotch()
+  expand()
+  setTimeout(() => {
+    if (state.sessions.length === 0 && !manualShown && settings.followSessions) hideNotch()
+  }, WELCOME_MS)
 }
 
 function createWindow() {
@@ -291,10 +321,13 @@ app.whenReady().then(async () => {
   state = { ...state, settings }
   loadCache()
   createWindow()
+  createTray()
   pollFeed()
   poll()
   pollSessions()
   if (!settings.followSessions) showNotch()
+  // The page registers its listeners just after it loads, so wait a moment or the open request is lost.
+  win.webContents.once('did-finish-load', () => setTimeout(welcome, 1000))
   sessionTimer = setInterval(pollSessions, 5000)
   hoverTimer = setInterval(watchHover, 100)
   globalShortcut.register(TOGGLE_KEY, toggleShown)

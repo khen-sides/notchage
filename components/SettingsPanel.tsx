@@ -95,7 +95,7 @@ export default function SettingsPanel({ settings, onChange, onBack }: Props) {
         ]}
       />
 
-      <Toggle label='Show when a session starts, rest when none' checked={settings.followSessions} onToggle={() => onChange({ followSessions: !settings.followSessions })} />
+      <Toggle label='Follow my agent sessions' checked={settings.followSessions} onToggle={() => onChange({ followSessions: !settings.followSessions })} />
       <Toggle label='Chime and spoken name' checked={settings.sound} onToggle={() => onChange({ sound: !settings.sound })} />
 
       <p className='mb-1 mt-3 text-white/50'>Agents to watch</p>

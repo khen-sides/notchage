@@ -15,7 +15,7 @@ export default function SessionList({ sessions, now }: Props) {
 
   return (
     <ul className='border-t border-white/10 pb-2 pt-2 text-[11px]'>
-      {sessions.length === 0 && <li className='text-white/50'>No agent sessions running</li>}
+      {sessions.length === 0 && <li className='text-white/60'>No agent sessions running. Start Claude Code, Codex or OpenCode and it shows up here.</li>}
       {sessions.slice(0, MAX_SESSIONS).map((s) => (
         <li key={s.id} className='flex items-center gap-2 py-0.5' title={s.cwd}>
           <span className={`size-2 shrink-0 rounded-full ${s.status === 'busy' ? 'dot-busy bg-white' : 'bg-white/30'}`} />

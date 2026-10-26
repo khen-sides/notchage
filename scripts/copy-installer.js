@@ -6,7 +6,7 @@ const path = require('path')
 
 const pkg = require('../package.json')
 
-const source = path.join('dist', `Notchage Setup ${pkg.version}.exe`)
+const source = path.join('dist', `Notchage-Setup-${pkg.version}.exe`)
 if (!fs.existsSync(source)) {
   console.error(`${source} is missing: run \`npm run dist\` first.`)
   process.exit(1)

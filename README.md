@@ -29,17 +29,20 @@ Inspired by [Codenotch](https://github.com/vinzdg/codenotch) and [Notchy for Win
 
 There is an installer. It is an Electron app packaged with `electron-builder` (NSIS).
 
-1. Get the installer: use the **Download for Windows** button on the landing page, or build it yourself (see [Build the installer](#build-the-installer)). It is `Notchage Setup 0.1.0.exe`, about 116 MB.
+1. Get the installer: use the **Download for Windows** button on the landing page, or build it yourself (see [Build the installer](#build-the-installer)). It is `Notchage-Setup-0.1.0.exe`, about 116 MB.
 2. Double-click the installer. It installs for the current user only, with no admin prompt and no wizard.
 3. **Windows SmartScreen will warn** ("Windows protected your PC") because the installer is not code-signed. Click **More info**, then **Run anyway**.
 4. Launch **Notchage** from the Start menu.
 
 After the first run you do not need a terminal or `npm start`. Changing the code means rebuilding and reinstalling.
 
+### What the installed app adds
+- **A tray icon** with *Show or hide the notch* and *Quit Notchage*. Left-click it to show or hide the notch.
+- **A first-launch welcome.** If no agent is running, the notch opens for about 8 seconds so a new user can see the app started, then rests until a session starts.
+- **No error without Claude.** If Claude Code is not installed or not signed in, the notch just shows no Claude numbers instead of an error.
+
 ### Not included yet
 - **Start at login.** It does not launch with Windows by itself. Start it from the Start menu.
-- **Tray icon or Quit button.** To quit, end "Notchage" in Task Manager.
-- **App icon.** It uses the default Electron icon.
 - **Code signing.** Hence the SmartScreen warning.
 
 ---
@@ -82,7 +85,7 @@ Rest the pointer on the notch so it expands, then click **⚙ Settings** at the 
 | | On hover | Invisible until you rest the pointer on its spot at the top edge, then it opens. Moving away hides it again. |
 | **Position on the top edge** | Left / Center / Right | Pins the notch to the left corner, the middle or the right corner of the primary monitor, with a 16 px margin at the sides. The hover spot moves with it. |
 | **Rings show usage for** | Claude / Codex | Which agent's 5-hour and weekly numbers the two rings display. |
-| **Show when a session starts, rest when none** | on / off | On: the notch appears when an agent session starts and hides when none are running. Off: it stays visible until you press Ctrl+H. |
+| **Follow my agent sessions** | on / off | On: the notch appears when an agent session starts and hides when none are running. Off: it stays visible until you press Ctrl+H. |
 | **Chime and spoken name** | on / off | The done alert sound. The green "done" label still shows when off. |
 | **Agents to watch** | Claude, Codex, OpenCode | Which agents' sessions are listed and counted. Turning one off also stops reading its files. |
 
@@ -180,7 +183,7 @@ npm run dist
 
 This runs `next build` then `electron-builder --win`. Output goes to `dist/`:
 
-- `Notchage Setup 0.1.0.exe`: the installer
+- `Notchage-Setup-0.1.0.exe`: the installer
 - `win-unpacked/`: the unpacked app (run `Notchage.exe` inside it to try it without installing)
 
 Next.js and React are dev dependencies on purpose. The UI is already exported to static files, so they are not bundled into the installer. The landing page (`out/index.*`), the demo page, the recorded video and the downloads folder are excluded too.
@@ -223,6 +226,7 @@ The same Next.js app also holds a landing page, so the project can be shown to p
 |---|---|
 | `/` | The landing page: a live interactive demo of the real notch, a **Download for Windows** button (with the SmartScreen note and a "Verify the download" SHA-256), four stills of the real screens, the recorded video, and the three-agent comparison. It follows the system light or dark setting. |
 | `/demo` | A clean full-width stage with captions and a visible pointer. The recording is made from this page. |
+| `/privacy` | The privacy policy the Microsoft Store listing links to. |
 | `/notch` | What the Electron window loads. Transparent, never scrolls. |
 
 The landing page and the Electron window are separate Next.js route groups with their own root layout, so the landing page's scrolling and background never reach the transparent notch window.
@@ -331,7 +335,7 @@ Most options are in the in-app [Settings](#settings) screen. These constants, at
 | Notch does not appear | No agent session is running, you hid it with Ctrl+H, or Display is set to "On hover" (then rest the pointer on its spot at the top edge). Start a new session, press Ctrl+H again, or change Display in Settings. |
 | No spoken name, only the chime | No usable speech voice. Check Windows Settings, Time & language, Speech. |
 | Voice is male | No female voice installed. Add one (see above). |
-| A second copy will not start | Only one instance runs at a time. Quit the old one in Task Manager. |
+| A second copy will not start | Only one instance runs at a time. Quit the old one from its tray icon or Task Manager. |
 | Ctrl+H stopped working in my editor | The notch has taken it. Change `TOGGLE_KEY`. |
 | SmartScreen warning on install | The installer is unsigned. More info, then Run anyway. |
 
@@ -356,3 +360,21 @@ To undo: delete the `statusLine` entry (or restore the backup) and delete the ta
 ## Landing page theme
 
 The landing page follows the system setting (`prefers-color-scheme`), with no toggle. The colours are tokens in `app/(site)/tokens.css`: the light set is the default, and a dark set replaces the same names under `@media (prefers-color-scheme: dark)`. Dark keeps the hues and moves lightness and chroma: a tinted near-black paper, near-white ink, a lighter and softer blue for the accent, and dark text on the accent button so it stays readable. A browser test flips the scheme and checks the page really changes. The recorded video was made in light mode, so it looks bright on the dark page.
+
+## Microsoft Store
+
+Notchage can be published to the Microsoft Store as an MSIX package (the Store signs it) or as an EXE/MSI installer you host. Everything needed is in [`store/`](store):
+
+- [`store/SUBMIT.md`](store/SUBMIT.md): the two routes compared, the exact steps, and what can still fail certification.
+- [`store/LISTING.md`](store/LISTING.md): text for every Partner Center field (description, features, keywords, age rating answers, notes for certification, license terms, the full-trust justification).
+- `store/screenshots/` (five 1920 x 1080 screenshots) and `store/art/box-art-1080.png` (the square logo).
+
+| Command | What it does |
+|---|---|
+| `npm run icons` | Draws the app icon, the four MSIX tile images and the Store box art from one SVG (`scripts/make-icons.js`). |
+| `npm run store:screenshots` | Rebuilds the site and captures the Store screenshots from `/demo`, on sample data, with the demo's own buttons hidden. |
+| `npm run dist:msix` | Builds the unsigned MSIX package in `dist-store/`. It needs `STORE_IDENTITY_NAME`, `STORE_PUBLISHER` and `STORE_PUBLISHER_DISPLAY_NAME` from Partner Center, and refuses to run without them. |
+
+The privacy policy is the `/privacy` page of the landing page. Build with `NEXT_PUBLIC_CONTACT_EMAIL` set to show a contact address on it.
+
+**Not tested:** the package was only built with a placeholder identity, checked by reading its manifest, never installed, and not run through the Windows App Certification Kit. The icon and the screenshots are original or sample data, but the in-app Claude mascot and Codex-style cloud are hand-drawn imitations of other companies' marks, which is the main certification risk (see `store/SUBMIT.md`).

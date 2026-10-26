@@ -5,10 +5,21 @@ const path = require('path')
 const ENDPOINT = 'https://api.anthropic.com/api/oauth/usage'
 const CREDENTIALS = path.join(os.homedir(), '.claude', '.credentials.json')
 
+// No login file is not a fault: someone who only uses Codex, or has not installed Claude Code, has none.
+// The caller treats code NO_LOGIN as "nothing to show" rather than an error.
+function noLogin() {
+  return Object.assign(new Error('No Claude login found. Run `claude` once to sign in.'), { code: 'NO_LOGIN' })
+}
+
 // Read-only: only the Claude CLI writes this file, so an expired token is reported, never refreshed here.
 function readToken(file = CREDENTIALS) {
-  const o = JSON.parse(fs.readFileSync(file, 'utf8')).claudeAiOauth
-  if (!o?.accessToken) throw new Error('No Claude login found. Run `claude` once to sign in.')
+  let o
+  try {
+    o = JSON.parse(fs.readFileSync(file, 'utf8')).claudeAiOauth
+  } catch {
+    throw noLogin()
+  }
+  if (!o?.accessToken) throw noLogin()
   if (o.expiresAt && o.expiresAt < Date.now()) throw new Error('Login expired. Open Claude Code to refresh it.')
   return o.accessToken
 }

@@ -109,6 +109,15 @@ test.describe('landing page (/)', () => {
     await expect(page).toHaveURL(/#agents$/)
   })
 
+  test('has a privacy policy, linked from the footer, that says what is sent', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click()
+    await expect(page).toHaveURL(/\/privacy$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy policy')
+    await expect(page.getByText('api.anthropic.com')).toBeVisible()
+    await expect(page.getByText('Nothing goes to the developer.')).toBeVisible()
+  })
+
   test('the install, good-to-know and usage-internals sections are gone', async ({ page }) => {
     await page.goto('/')
     for (const id of ['#install', '#good-to-know', '#numbers']) await expect(page.locator(id)).toHaveCount(0)

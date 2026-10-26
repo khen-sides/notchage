@@ -55,6 +55,35 @@ test('feed turns Claude Code rate_limits into usage and drops expired windows', 
   assert.strictEqual(readFeed(path.join(os.tmpdir(), 'no-such-feed.json'), now), null)
 })
 
+test('readToken: no login file or no token is NO_LOGIN, an expired token is a real error', () => {
+  const fs = require('fs')
+  const os = require('os')
+  const path = require('path')
+  const { readToken } = require('./usage')
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cred-'))
+  let n = 0
+  const write = (o) => {
+    n += 1
+    const file = path.join(dir, `c${n}.json`)
+    fs.writeFileSync(file, JSON.stringify(o))
+    return file
+  }
+  const attempt = (file) => {
+    try {
+      return { token: readToken(file) }
+    } catch (e) {
+      return { error: e }
+    }
+  }
+
+  assert.strictEqual(attempt(path.join(dir, 'missing.json')).error.code, 'NO_LOGIN')
+  assert.strictEqual(attempt(write({})).error.code, 'NO_LOGIN')
+  assert.strictEqual(attempt(write({ claudeAiOauth: { accessToken: 't', expiresAt: Date.now() + 60000 } })).token, 't')
+  const expired = attempt(write({ claudeAiOauth: { accessToken: 't', expiresAt: 1 } })).error
+  assert.strictEqual(expired.code, undefined)
+  assert.match(expired.message, /expired/)
+})
+
 test('backoff doubles, caps at 15 min, honours Retry-After', () => {
   assert.strictEqual(backoffMs(0), 60000)
   assert.strictEqual(backoffMs(2), 240000)

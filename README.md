@@ -194,7 +194,7 @@ npm run release
 This builds the installer, copies it to `public/downloads/Notchage-Setup.exe` with a `latest.json` (version, size, SHA-256), and rebuilds the site. The page's **Download for Windows** buttons (hero and install section) then point at `/downloads/Notchage-Setup.exe`, and the install section shows the real SHA-256. If no installer has been built, the button falls back to **Build the installer** and links to the build steps.
 
 - A browser test downloads the file through the button and checks its size and SHA-256 against `latest.json`.
-- `public/downloads/` is git-ignored: the installer is a build output and is too big for a normal git repository.
+- Only `public/downloads/*.exe` is git-ignored: the installer is a build output and too big for a normal git repository. `latest.json` (version, size, SHA-256) is small, so commit it: a deploy that builds from git then still shows the right details.
 - **Hosting size limits.** The installer is about 116 MB. Some free static hosts cap a single file at 100 MB. If yours does, upload the installer elsewhere (for example a GitHub Release) and build the site with `NEXT_PUBLIC_INSTALLER_URL=<that url>`: the buttons then point there. The SHA-256 shown still comes from `latest.json`, so run `npm run release` first.
 - The installer is **not code-signed**, so Windows SmartScreen warns on first run. The page says so next to the button.
 

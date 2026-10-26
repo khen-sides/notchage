@@ -19,7 +19,7 @@ Inspired by [Codenotch](https://github.com/vinzdg/codenotch) and [Notchy for Win
 | **Session list** | Every live session from the agents you watch (up to 5 shown, then "+N more"), working ones first, with "working" or "idle 5m". When more than one agent is running, each row gets a small agent tag. |
 | **Settings** | Click "Settings" at the bottom of the expanded notch. Display mode, position on the top edge, which agent the rings show, auto show/rest, sound, and which agents to watch. See [Settings](#settings). |
 | **Other agents** | Codex and OpenCode sessions appear alongside Claude's. See [Other agents](#other-agents-codex-and-opencode). |
-| **Done alert** | When a session goes from working to idle you get a two-tone chime, a spoken "<session name> is done" in a female voice, and a green "done" label for about 6 seconds. |
+| **Done alert** | When a session goes from working to idle you get a three-tone chime, a spoken "<session name> is done", and a green "done" label for about 6 seconds. In Settings, **When a session finishes** picks a female voice (default), a male voice, the chime only, or no sound. |
 | **Auto show / rest** | The notch appears by itself when a session from any watched agent starts and rests (hides) when none are running. Can be turned off in Settings. |
 | **Hide with Ctrl+H** | Hides the notch. See [Showing and hiding](#showing-and-hiding). |
 
@@ -165,7 +165,7 @@ If a Claude session disappears, for example because you closed its terminal by a
 
 ### Sound and voice
 - The chime is generated in code (two short tones), so there is no audio file.
-- The spoken name uses the Windows speech voices. It picks a female voice when one is installed (for example Microsoft Zira) and otherwise the default voice. Trailing counters and hyphens are dropped, so `personal-website-75` is spoken as "personal website".
+- The spoken name uses the Windows speech voices. The female setting picks a female voice when one is installed (for example Microsoft Zira) and the male setting a male one (for example Microsoft David); otherwise the default voice is used. Trailing counters and hyphens are dropped, so `personal-website-75` is spoken as "personal website".
 - To add more voices: Windows Settings, Time & language, Speech, Add voices.
 
 ---

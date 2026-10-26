@@ -54,7 +54,7 @@ interface Props {
 
 export default function SettingsPanel({ settings, onChange, onBack }: Props) {
   return (
-    <div className='border-t border-white/10 pb-3 pt-2 text-[11px] leading-tight'>
+    <div className='max-h-[430px] overflow-y-auto border-t border-white/10 pb-3 pt-2 text-[11px] leading-tight'>
       <div className='flex items-center justify-between'>
         <p className='font-semibold'>Settings</p>
         <button type='button' onClick={onBack} className='text-white/60 hover:text-white'>
@@ -95,8 +95,19 @@ export default function SettingsPanel({ settings, onChange, onBack }: Props) {
         ]}
       />
 
+      <Segmented
+        label='When a session finishes'
+        value={settings.alert}
+        onSelect={(alert) => onChange({ alert })}
+        options={[
+          { value: 'female', label: 'Female voice' },
+          { value: 'male', label: 'Male voice' },
+          { value: 'chime', label: 'Chime' },
+          { value: 'off', label: 'Off' },
+        ]}
+      />
+
       <Toggle label='Follow my agent sessions' checked={settings.followSessions} onToggle={() => onChange({ followSessions: !settings.followSessions })} />
-      <Toggle label='Chime and spoken name' checked={settings.sound} onToggle={() => onChange({ sound: !settings.sound })} />
       <Toggle label='Remember closed sessions' checked={settings.rememberClosed} onToggle={() => onChange({ rememberClosed: !settings.rememberClosed })} />
 
       <p className='mb-1 mt-3 text-white/50'>Agents to watch</p>

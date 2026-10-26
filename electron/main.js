@@ -18,7 +18,7 @@ const MIN_REFRESH_GAP_MS = 60 * 1000
 // While Claude Code's own numbers (the status line feed) are this fresh, the usage endpoint is not called at all.
 const FEED_FRESH_MS = 30 * 60 * 1000
 const WIDTH = 300
-const HEIGHT = 360
+const HEIGHT = 520
 const EDGE_MARGIN = 16
 // The minimized notch ignores the mouse entirely so it never blocks tabs under it; it expands after a short rest on it.
 const DWELL_MS = 350

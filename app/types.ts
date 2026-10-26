@@ -68,7 +68,8 @@ export interface Settings {
   display: 'minimized' | 'always' | 'hover'
   position: 'left' | 'center' | 'right'
   followSessions: boolean
-  sound: boolean
+  // What plays when a session finishes: a spoken name in a female or male voice, just a chime, or nothing.
+  alert: 'female' | 'male' | 'chime' | 'off'
   rememberClosed: boolean
   ringAgent: 'claude' | 'codex'
   agents: Record<AgentId, boolean>

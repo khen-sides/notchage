@@ -9,7 +9,7 @@ export const DEMO_SETTINGS: Settings = {
   display: 'minimized',
   position: 'center',
   followSessions: true,
-  sound: false,
+  alert: 'off',
   rememberClosed: true,
   ringAgent: 'claude',
   agents: { claude: true, codex: true, opencode: true },

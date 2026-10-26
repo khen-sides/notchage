@@ -9,10 +9,17 @@ test('empty or junk input gives the defaults', () => {
 })
 
 test('invalid values fall back per field and valid ones are kept', () => {
-  const s = normalize({ display: 'sideways', position: 'right', sound: 'yes', followSessions: false, agents: { codex: false, claude: 'x' } })
+  const s = normalize({ display: 'sideways', position: 'right', alert: 'loud', followSessions: false, agents: { codex: false, claude: 'x' } })
   assert.strictEqual(s.display, 'minimized')
   assert.strictEqual(s.position, 'right')
-  assert.strictEqual(s.sound, true)
+  assert.strictEqual(s.alert, 'female')
   assert.strictEqual(s.followSessions, false)
   assert.deepStrictEqual(s.agents, { claude: true, codex: false, opencode: true })
+})
+
+test('the alert choice is kept, and an old sound-off setting becomes alert off', () => {
+  assert.strictEqual(normalize({ alert: 'male' }).alert, 'male')
+  assert.strictEqual(normalize({ alert: 'chime' }).alert, 'chime')
+  assert.strictEqual(normalize({ sound: false }).alert, 'off')
+  assert.strictEqual(normalize({ sound: true }).alert, 'female')
 })

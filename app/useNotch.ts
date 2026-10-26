@@ -10,7 +10,7 @@ const DEFAULT_SETTINGS: Settings = {
   display: 'minimized',
   position: 'center',
   followSessions: true,
-  sound: true,
+  alert: 'female',
   rememberClosed: true,
   ringAgent: 'claude',
   agents: { claude: true, codex: true, opencode: true },
@@ -26,33 +26,37 @@ export function resumeNote(result: ResumeResult): string | null {
   return 'Could not open a terminal.'
 }
 
-// Two short rising tones, synthesised so there is no audio asset to ship.
+// Three rising tones, synthesised so there is no audio asset to ship. Loud enough to notice over music, short enough not to nag.
 function chime() {
   const ctx = new AudioContext()
+  ctx.resume()
   const t = ctx.currentTime
-  ;[660, 880].forEach((freq, i) => {
+  ;[660, 880, 1320].forEach((freq, i) => {
+    const start = t + i * 0.18
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
+    osc.type = 'triangle'
     osc.frequency.value = freq
-    gain.gain.setValueAtTime(0.0001, t + i * 0.14)
-    gain.gain.exponentialRampToValueAtTime(0.2, t + i * 0.14 + 0.02)
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.14 + 0.25)
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(0.7, start + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.5)
     osc.connect(gain).connect(ctx.destination)
-    osc.start(t + i * 0.14)
-    osc.stop(t + i * 0.14 + 0.3)
+    osc.start(start)
+    osc.stop(start + 0.55)
   })
-  setTimeout(() => ctx.close(), 800)
+  setTimeout(() => ctx.close(), 1500)
 }
 
-// Windows voice names that are female; falls back to the default voice if none is installed.
+// Windows voice names by gender; falls back to the default voice if none of that gender is installed.
 const FEMALE_VOICE = /zira|aria|jenny|hazel|susan|eva|catherine|sonia|libby/i
+const MALE_VOICE = /david|mark|guy|ryan|george|james|richard|christopher|eric|roger|davis/i
 
 // "personal-website-75" -> "personal website": drop the trailing counter and the hyphens so it reads naturally.
-function speakDone(names: string[]) {
+function speakDone(names: string[], gender: 'female' | 'male') {
   const spoken = names.map((n) => n.replace(/-\d+$/, '').replace(/[-_]/g, ' '))
   const text = spoken.length > 1 ? `${spoken.length} sessions are done` : `${spoken[0]} is done`
   const utterance = new SpeechSynthesisUtterance(text)
-  const voice = window.speechSynthesis.getVoices().find((v) => FEMALE_VOICE.test(v.name) && v.lang.startsWith('en'))
+  const voice = window.speechSynthesis.getVoices().find((v) => (gender === 'female' ? FEMALE_VOICE : MALE_VOICE).test(v.name) && v.lang.startsWith('en'))
   if (voice) utterance.voice = voice
   utterance.rate = 1.05
   window.speechSynthesis.cancel()
@@ -78,8 +82,8 @@ export function useNotch() {
   const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const doneTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const notchRef = useRef<HTMLDivElement>(null)
-  const soundRef = useRef(true)
-  soundRef.current = state.settings.sound
+  const alertRef = useRef(state.settings.alert)
+  alertRef.current = state.settings.alert
 
   useEffect(() => {
     if (!window.notch) return
@@ -87,10 +91,9 @@ export function useNotch() {
     window.notch.getState().then(setState)
     const offState = window.notch.onState(setState)
     const offDone = window.notch.onDone((names) => {
-      if (soundRef.current) {
-        chime()
-        setTimeout(() => speakDone(names), 500)
-      }
+      const mode = alertRef.current
+      if (mode !== 'off') chime()
+      if (mode === 'female' || mode === 'male') setTimeout(() => speakDone(names, mode), 800)
       setDone(names)
       clearTimeout(doneTimer.current)
       doneTimer.current = setTimeout(() => setDone(null), DONE_MS)

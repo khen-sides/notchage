@@ -19,12 +19,15 @@ export interface NotchViewProps {
   setView: (view: View) => void
   toggleDetails: () => void
   onSettingsChange: (change: SettingsChange) => void
+  note?: string | null
+  onResume?: (id: string) => void
+  onForget?: (id: string) => void
   notchRef?: RefObject<HTMLDivElement | null>
 }
 
 // Pure and prop-driven so the Electron window, the landing page demo and the static tour frames all render the same UI.
-export default function NotchView({ state, now, open, done, view, setView, toggleDetails, onSettingsChange, notchRef }: NotchViewProps) {
-  const { usage, error, sessions, agentUsage, settings } = state
+export default function NotchView({ state, now, open, done, view, setView, toggleDetails, onSettingsChange, note, onResume, onForget, notchRef }: NotchViewProps) {
+  const { usage, error, sessions, closed, agentUsage, settings } = state
   const busy = sessions.filter((s) => s.status === 'busy').length
   const codexRings = settings.ringAgent === 'codex'
   const ringUsage = codexRings ? (agentUsage.codex ?? null) : usage
@@ -47,7 +50,8 @@ export default function NotchView({ state, now, open, done, view, setView, toggl
         {view === 'main' && (
           <>
             <UsageDetails usage={ringUsage} error={ringError} now={now} />
-            <SessionList sessions={sessions} now={now} />
+            <SessionList sessions={sessions} closed={closed ?? []} now={now} onResume={onResume} onForget={onForget} />
+            {note && <p className='pb-1 text-[11px] text-white/70'>{note}</p>}
             <div className='flex justify-end pb-2'>
               <button type='button' onClick={() => setView('settings')} className='text-[11px] text-white/50 hover:text-white'>
                 ⚙ Settings

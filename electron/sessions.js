@@ -30,6 +30,10 @@ function readSessions(dir = SESSIONS_DIR, isAlive = pidAlive) {
       sessions.push({
         id: s.sessionId,
         agent: 'claude',
+        // the process id of claude.exe: it is how the app tells whether the session still has its terminal
+        pid: s.pid,
+        // when that process started, which proves a process id still belongs to this session before anything is ended
+        procStart: s.procStart,
         name: s.name || path.basename(s.cwd || '') || String(s.pid),
         cwd: s.cwd || '',
         status: s.status === 'busy' ? 'busy' : 'idle',

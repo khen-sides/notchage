@@ -2,19 +2,29 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import type { NotchState, Settings } from './types'
+import type { NotchState, ResumeResult, Settings } from './types'
 
 const DONE_MS = 6000
+const NOTE_MS = 6000
 const DEFAULT_SETTINGS: Settings = {
   display: 'minimized',
   position: 'center',
   followSessions: true,
   sound: true,
+  rememberClosed: true,
   ringAgent: 'claude',
   agents: { claude: true, codex: true, opencode: true },
 }
 
 export type View = 'main' | 'details' | 'settings'
+
+// Plain words for what happened when a session was clicked. Success is quiet apart from one line, since a terminal opens.
+export function resumeNote(result: ResumeResult): string | null {
+  if (result.ok) return 'Opening the session in a new terminal…'
+  if (result.reason === 'folder-missing') return "That session's folder no longer exists, so it cannot be resumed."
+  if (result.reason === 'unsupported') return null
+  return 'Could not open a terminal.'
+}
 
 // Two short rising tones, synthesised so there is no audio asset to ship.
 function chime() {
@@ -56,6 +66,7 @@ export function useNotch() {
     error: null,
     updatedAt: null,
     sessions: [],
+    closed: [],
     agentUsage: {},
     settings: DEFAULT_SETTINGS,
   })
@@ -63,6 +74,8 @@ export function useNotch() {
   const [expanded, setExpanded] = useState(false)
   const [done, setDone] = useState<string[] | null>(null)
   const [view, setView] = useState<View>('main')
+  const [note, setNote] = useState<string | null>(null)
+  const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const doneTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const notchRef = useRef<HTMLDivElement>(null)
   const soundRef = useRef(true)
@@ -86,6 +99,7 @@ export function useNotch() {
     const offCollapse = window.notch.onCollapse(() => {
       setExpanded(false)
       setView('main')
+      setNote(null)
     })
     const tick = setInterval(() => setNow(Date.now()), 30000)
     return () => {
@@ -113,5 +127,19 @@ export function useNotch() {
     setView((v) => (v === 'details' ? 'main' : 'details'))
   }
 
-  return { state, now, open, done, view, setView, toggleDetails, notchRef }
+  function showNote(text: string | null) {
+    setNote(text)
+    clearTimeout(noteTimer.current)
+    if (text) noteTimer.current = setTimeout(() => setNote(null), NOTE_MS)
+  }
+
+  async function resume(id: string) {
+    showNote(resumeNote(await window.notch.resumeSession(id)))
+  }
+
+  function forget(id: string) {
+    window.notch.forgetSession(id)
+  }
+
+  return { state, now, open, done, view, setView, toggleDetails, notchRef, note, resume, forget }
 }

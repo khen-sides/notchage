@@ -5,6 +5,7 @@ const DEFAULTS = {
   position: 'center',
   followSessions: true,
   sound: true,
+  rememberClosed: true,
   ringAgent: 'claude',
   agents: { claude: true, codex: true, opencode: true },
 }
@@ -20,7 +21,7 @@ function normalize(raw) {
   const r = raw && typeof raw === 'object' ? raw : {}
   const out = { agents: {} }
   for (const key of Object.keys(CHOICES)) out[key] = CHOICES[key].includes(r[key]) ? r[key] : DEFAULTS[key]
-  for (const key of ['followSessions', 'sound']) out[key] = typeof r[key] === 'boolean' ? r[key] : DEFAULTS[key]
+  for (const key of ['followSessions', 'sound', 'rememberClosed']) out[key] = typeof r[key] === 'boolean' ? r[key] : DEFAULTS[key]
   for (const id of Object.keys(DEFAULTS.agents)) {
     out.agents[id] = typeof r.agents?.[id] === 'boolean' ? r.agents[id] : DEFAULTS.agents[id]
   }

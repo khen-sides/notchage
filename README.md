@@ -155,6 +155,14 @@ Notes: the file only updates when a Claude Code session is replying. It carries 
 - "Done" means the same session changed from busy to idle. A session that disappears (closed) does not count as done.
 - There is no "needs permission" state: the session files only say busy or idle. Detecting permission prompts would need Claude Code hooks, which are not set up.
 
+### Closed sessions and resuming them
+
+If a Claude session disappears, for example because you closed its terminal by accident, the notch remembers it as a **closed** row (up to 10, for 24 hours, only conversations that had content). Click it and a new terminal opens running `claude --resume <id>` in the session's folder. The × forgets it.
+
+- The list is kept in `closed-sessions.json` in the app's data folder. To get the conversation's title the app reads the end of its transcript file in `~/.claude/projects`.
+- A session whose terminal was closed but whose `claude.exe` is still running stays in the normal list. To clean those up, end the `claude.exe` entries in Task Manager (Details tab).
+- Turn it off with **Remember closed sessions** in Settings; the list is then cleared and nothing is stored.
+
 ### Sound and voice
 - The chime is generated in code (two short tones), so there is no audio file.
 - The spoken name uses the Windows speech voices. It picks a female voice when one is installed (for example Microsoft Zira) and otherwise the default voice. Trailing counters and hyphens are dropped, so `personal-website-75` is spoken as "personal website".

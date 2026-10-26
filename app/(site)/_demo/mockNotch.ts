@@ -10,6 +10,7 @@ export const DEMO_SETTINGS: Settings = {
   position: 'center',
   followSessions: true,
   sound: false,
+  rememberClosed: true,
   ringAgent: 'claude',
   agents: { claude: true, codex: true, opencode: true },
 }
@@ -36,6 +37,7 @@ export function sampleState(now = Date.now()): NotchState {
     error: null,
     updatedAt: now,
     sessions: [{ id: 'claude:docs-site-4', agent: 'claude', name: 'docs-site-4', cwd: '', status: 'idle', entrypoint: 'cli', updatedAt: now - 12 * 60_000 }],
+    closed: [],
     agentUsage: { codex: { ...usageData(38, 12, now), plan: 'plus', updatedAt: now } },
     settings: DEMO_SETTINGS,
   }
@@ -56,6 +58,8 @@ export interface DemoControls {
   expand: () => void
   collapse: () => void
   reset: () => void
+  // Ends the first Claude session for good, as closing its terminal and then its process would: the notch remembers it as closed.
+  endSession: () => void
 }
 
 export interface MockNotch {
@@ -100,6 +104,17 @@ export function createMockNotch(): MockNotch {
       if (state.settings.display === 'always') expand()
       else if (prev.display === 'always') collapse()
     },
+    // The demo opens no terminal; a resumed entry just leaves the list so the click visibly does something.
+    resumeSession: (id) => {
+      state = { ...state, closed: state.closed.filter((c) => c.id !== id), sessions: state.sessions.filter((s) => s.id !== id) }
+      publish()
+      return Promise.resolve({ ok: true })
+    },
+    forgetSession: (id) => {
+      state = { ...state, closed: state.closed.filter((c) => c.id !== id) }
+      publish()
+      return Promise.resolve({ ok: true })
+    },
     reportHeight: () => {},
   }
 
@@ -123,6 +138,13 @@ export function createMockNotch(): MockNotch {
       state = { ...state, usage, agentUsage: { ...state.agentUsage, codex }, sessions: state.sessions.map((s) => (s.id === running.id ? finished : s)) }
       publish()
       doneListeners.forEach((cb) => cb([displayName(finished)]))
+    },
+    endSession: () => {
+      const target = state.sessions.find((s) => s.agent === 'claude')
+      if (!target) return
+      const entry = { id: target.id, name: target.name, title: '', cwd: target.cwd, closedAt: Date.now() }
+      state = { ...state, sessions: state.sessions.filter((s) => s.id !== target.id), closed: [entry, ...state.closed] }
+      publish()
     },
     expand,
     collapse,

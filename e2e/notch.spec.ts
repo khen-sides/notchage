@@ -40,6 +40,24 @@ test.describe('notch demo (/demo)', () => {
     await expect(page.getByRole('tab', { name: 'Inbox' })).toHaveAttribute('aria-selected', 'true')
   })
 
+  test('an ended session is remembered as closed and clicking it resumes it', async ({ page }) => {
+    await openNotch(page)
+    await page.evaluate(() => (window.__demo as unknown as { endSession: () => void }).endSession())
+    const closed = page.getByRole('button', { name: /docs-site-4 closed/ })
+    await expect(closed).toBeVisible()
+
+    await closed.click()
+    await expect(page.getByText('Opening the session in a new terminal')).toBeVisible()
+    await expect(page.getByText('docs-site-4')).toHaveCount(0)
+  })
+
+  test('a closed session can be forgotten with the x', async ({ page }) => {
+    await openNotch(page)
+    await page.evaluate(() => (window.__demo as unknown as { endSession: () => void }).endSession())
+    await page.getByRole('button', { name: 'Forget docs-site-4' }).click()
+    await expect(page.getByText('docs-site-4')).toHaveCount(0)
+  })
+
   test('a session starts, shows a busy count, then finishes with a done label', async ({ page }) => {
     await page.getByRole('button', { name: 'Start a Claude session' }).click()
     await expect(page.locator('.status-slot')).toContainText('1')

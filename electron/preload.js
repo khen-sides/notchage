@@ -20,6 +20,8 @@ contextBridge.exposeInMainWorld('notch', {
     ipcRenderer.on('collapse', cb)
     return () => ipcRenderer.removeListener('collapse', cb)
   },
+  resumeSession: (id) => ipcRenderer.invoke('resume-session', id),
+  forgetSession: (id) => ipcRenderer.invoke('forget-session', id),
   setSettings: (partial) => ipcRenderer.send('settings', partial),
   reportHeight: (height) => ipcRenderer.send('notch-height', height),
 })

@@ -91,4 +91,4 @@ DRAFT. Read it and change it before you use it. This is not legal advice.
 
 ## Restricted capability: runFullTrust (MSIX only)
 
-Notchage is an Electron desktop app, so it runs as a full-trust desktop application. It needs this to (1) read the agent session files in the user's profile (.claude, .codex and .local\share\opencode), (2) draw a transparent, always-on-top window at the top edge of the screen, and (3) register global keyboard shortcuts (Ctrl+H to hide or show, Ctrl+Alt+T for a test alert).
+Notchage is an Electron desktop app, so it runs as a full-trust desktop application. It needs this to (1) read the agent session files in the user's profile (.claude, .codex and .local\share\opencode), (2) draw a transparent, always-on-top window at the top edge of the screen, and (3) register global keyboard shortcuts (Ctrl+H to hide or show, Ctrl+Alt+T for a test alert), and (4) read the list of running programs through a short local PowerShell command, to tell whether an agent session still has a terminal. Nothing from this leaves the PC.

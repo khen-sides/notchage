@@ -97,6 +97,7 @@ export default function SettingsPanel({ settings, onChange, onBack }: Props) {
 
       <Toggle label='Follow my agent sessions' checked={settings.followSessions} onToggle={() => onChange({ followSessions: !settings.followSessions })} />
       <Toggle label='Chime and spoken name' checked={settings.sound} onToggle={() => onChange({ sound: !settings.sound })} />
+      <Toggle label='Remember closed sessions' checked={settings.rememberClosed} onToggle={() => onChange({ rememberClosed: !settings.rememberClosed })} />
 
       <p className='mb-1 mt-3 text-white/50'>Agents to watch</p>
       <div role='group' aria-label='Agents to watch' className='flex gap-1'>

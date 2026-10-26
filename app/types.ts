@@ -48,11 +48,28 @@ export interface Session {
   updatedAt: number
 }
 
+// A Claude session that disappeared (its terminal was closed) and can be resumed from its saved conversation.
+export interface ClosedSession {
+  id: string
+  name: string
+  // The conversation's title ("Building a Windows app"), easier to recognise than the generated name. May be empty.
+  title: string
+  cwd: string
+  closedAt: number
+}
+
+// What the main process answers to "resume this closed session".
+export interface ResumeResult {
+  ok: boolean
+  reason?: 'unsupported' | 'folder-missing' | 'failed' | null
+}
+
 export interface Settings {
   display: 'minimized' | 'always' | 'hover'
   position: 'left' | 'center' | 'right'
   followSessions: boolean
   sound: boolean
+  rememberClosed: boolean
   ringAgent: 'claude' | 'codex'
   agents: Record<AgentId, boolean>
 }
@@ -65,6 +82,7 @@ export interface NotchState {
   error: string | null
   updatedAt: number | null
   sessions: Session[]
+  closed: ClosedSession[]
   agentUsage: Partial<Record<AgentId, AgentUsage>>
   settings: Settings
 }
@@ -77,6 +95,8 @@ declare global {
       onDone: (cb: (names: string[]) => void) => () => void
       onExpand: (cb: () => void) => () => void
       onCollapse: (cb: () => void) => () => void
+      resumeSession: (id: string) => Promise<ResumeResult>
+      forgetSession: (id: string) => Promise<{ ok: boolean }>
       setSettings: (change: SettingsChange) => void
       reportHeight: (height: number) => void
     }

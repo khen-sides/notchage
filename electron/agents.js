@@ -10,7 +10,13 @@ const READERS = {
   opencode: readOpenCodeSessions,
 }
 
-// Working sessions first, then the most recently active. A reader that throws only loses its own agent.
+// Sessions that still have a terminal come first, then working ones, then the most recently active.
+function sortSessions(sessions) {
+  const rank = (s) => (s.status === 'busy' ? 0 : 1)
+  return sessions.sort((a, b) => rank(a) - rank(b) || b.updatedAt - a.updatedAt)
+}
+
+// A reader that throws only loses its own agent.
 function readAllSessions(enabled) {
   const sessions = []
   for (const [id, read] of Object.entries(READERS)) {
@@ -21,7 +27,7 @@ function readAllSessions(enabled) {
       // one broken agent must not hide the others
     }
   }
-  return sessions.sort((a, b) => (a.status === b.status ? b.updatedAt - a.updatedAt : a.status === 'busy' ? -1 : 1))
+  return sortSessions(sessions)
 }
 
 // Spoken and shown name: Claude sessions keep their own name, others are prefixed with the agent.
@@ -29,4 +35,4 @@ function displayName(session) {
   return session.agent === 'claude' ? session.name : `${LABELS[session.agent]} ${session.name}`
 }
 
-module.exports = { LABELS, readAllSessions, displayName }
+module.exports = { LABELS, readAllSessions, sortSessions, displayName }

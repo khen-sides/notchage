@@ -39,6 +39,10 @@ export default function PrivacyPage() {
             <strong className='text-ink'>OpenCode:</strong> its local database <code className={code}>~\.local\share\opencode\opencode.db</code>, opened read-only, for session titles, folders and when they were last updated.
           </li>
         </ul>
+        <p className='mt-4'>
+          To tell whether a Claude Code session still has a terminal, it also reads the list of running programs on your PC (their names, ids and which one started which) through a short PowerShell command. This stays on
+          your PC and nothing from it is stored or sent.
+        </p>
         <p className='mt-4'>It only picks out the fields above. Anything you typed to an AI agent, and anything it replied, can sit in those files, and Notchage does not store it, show it or send it anywhere.</p>
 
         <h2 className='mt-12 text-2xl'>What it sends</h2>

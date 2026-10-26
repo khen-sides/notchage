@@ -1,7 +1,9 @@
 const { app, BrowserWindow, globalShortcut, ipcMain, Menu, nativeImage, screen, Tray } = require('electron')
 const fs = require('fs')
 const path = require('path')
-const { readAllSessions, displayName } = require('./agents')
+const { readAllSessions, sortSessions, displayName } = require('./agents')
+const { trackClosed, loadClosed, saveClosed } = require('./closed')
+const { openResumeTerminal } = require('./resume')
 const { createStaticServer } = require('./static-server')
 const { readCodexUsage } = require('./providers/codex')
 const { DEFAULTS, normalize, loadSettings, saveSettings } = require('./settings')
@@ -44,9 +46,10 @@ let polling = false
 let lastAttempt = 0
 let feedAt = 0
 let codexAt = 0
+let seenSessions = new Map()
 let sessionTimer
 let settings = DEFAULTS
-let state = { usage: null, plan: null, error: null, updatedAt: null, sessions: [], agentUsage: {}, settings }
+let state = { usage: null, plan: null, error: null, updatedAt: null, sessions: [], closed: [], agentUsage: {}, settings }
 
 // Serve out/ over loopback so Next's absolute /_next paths resolve; file:// would break them.
 function serveStatic() {
@@ -57,6 +60,7 @@ function serveStatic() {
 // Last good reading survives a restart, so a rate limit at launch shows greyed numbers instead of dashes.
 const cacheFile = () => path.join(app.getPath('userData'), 'usage-cache.json')
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json')
+const closedFile = () => path.join(app.getPath('userData'), 'closed-sessions.json')
 
 function loadCache() {
   try {
@@ -200,11 +204,35 @@ function toggleShown() {
   }
 }
 
+// Closed sessions count too: with the notch hidden there would be nothing to click to bring them back.
+const liveCount = () => state.sessions.length + state.closed.length
+
+// Remembers Claude sessions that disappeared, so one whose terminal was closed by accident can be resumed from the notch.
+function updateClosed(sessions) {
+  if (!settings.agents.claude || !settings.rememberClosed) {
+    seenSessions = new Map()
+    if (state.closed.length) {
+      publish({ closed: [] })
+      saveClosed(closedFile(), [])
+    }
+    return
+  }
+  const step = trackClosed({ seen: seenSessions, closed: state.closed }, sessions.filter((s) => s.agent === 'claude'), Date.now())
+  seenSessions = step.seen
+  if (step.changed) {
+    const added = step.closed.length > state.closed.length
+    publish({ closed: step.closed })
+    saveClosed(closedFile(), step.closed)
+    if (added && settings.followSessions) showNotch()
+  }
+}
+
 // Local file reads only, so this polls far faster than the network usage call; only changes are pushed.
 function pollSessions() {
   pollFeed()
   pollCodexUsage()
-  const sessions = readAllSessions(settings.agents)
+  const sessions = sortSessions(readAllSessions(settings.agents))
+  updateClosed(sessions)
   if (JSON.stringify(sessions) === JSON.stringify(state.sessions)) return
   // busy -> idle on the same session means the agent finished its turn; a session that just vanished is not "done".
   const wasBusy = new Set(state.sessions.filter((s) => s.status === 'busy').map((s) => s.id))
@@ -215,7 +243,7 @@ function pollSessions() {
   // Following the terminals: a new session shows the notch, and with none left it rests out of sight.
   if (settings.followSessions) {
     if (started) showNotch()
-    else if (sessions.length === 0 && !manualShown) hideNotch()
+    else if (liveCount() === 0 && !manualShown) hideNotch()
   }
   if (finished.length) {
     notifyDone(finished.map(displayName))
@@ -267,7 +295,7 @@ function applySettings(partial) {
   if (settings.agents.claude && !prev.agents.claude) refreshNow()
   pollSessions()
   if (!settings.followSessions) showNotch()
-  else if (state.sessions.length === 0 && !manualShown) hideNotch()
+  else if (liveCount() === 0 && !manualShown) hideNotch()
 }
 
 // The only way to see the app is running, and to quit it, without opening Task Manager.
@@ -282,12 +310,12 @@ function createTray() {
 // With no agent running the notch would stay hidden and the app would look like it did nothing.
 // So it opens briefly on launch. Starting an agent or using Ctrl+H takes over from there.
 function welcome() {
-  if (state.sessions.length > 0 || !settings.followSessions) return
+  if (liveCount() > 0 || !settings.followSessions) return
   graceUntil = Date.now() + WELCOME_MS
   showNotch()
   expand()
   setTimeout(() => {
-    if (state.sessions.length === 0 && !manualShown && settings.followSessions) hideNotch()
+    if (liveCount() === 0 && !manualShown && settings.followSessions) hideNotch()
   }, WELCOME_MS)
 }
 
@@ -318,7 +346,7 @@ if (!app.requestSingleInstanceLock()) app.quit()
 app.whenReady().then(async () => {
   if (!DEV) await serveStatic()
   settings = loadSettings(settingsFile())
-  state = { ...state, settings }
+  state = { ...state, settings, closed: settings.rememberClosed ? loadClosed(closedFile()) : [] }
   loadCache()
   createWindow()
   createTray()
@@ -335,6 +363,26 @@ app.whenReady().then(async () => {
 })
 
 ipcMain.handle('get-state', () => state)
+
+const forgetClosed = (id) => {
+  publish({ closed: state.closed.filter((c) => c.id !== id) })
+  saveClosed(closedFile(), state.closed)
+  if (settings.followSessions && liveCount() === 0 && !manualShown) hideNotch()
+}
+
+// Resuming opens a NEW terminal in the session's folder and runs `claude --resume <id>`: nothing that is open is touched.
+ipcMain.handle('resume-session', async (_e, id) => {
+  const closed = state.closed.find((c) => c.id === id)
+  if (!closed) return { ok: false, reason: 'unsupported' }
+  const opened = await openResumeTerminal(closed)
+  if (opened.ok) forgetClosed(id)
+  return opened
+})
+
+ipcMain.handle('forget-session', (_e, id) => {
+  forgetClosed(id)
+  return { ok: true }
+})
 ipcMain.on('settings', (_e, partial) => {
   if (partial && typeof partial === 'object') applySettings(partial)
 })

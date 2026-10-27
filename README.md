@@ -41,6 +41,16 @@ After the first run you do not need a terminal or `npm start`. Changing the code
 - **A first-launch welcome.** If no agent is running, the notch opens for about 8 seconds so a new user can see the app started, then rests until a session starts.
 - **No error without Claude.** If Claude Code is not installed or not signed in, the notch just shows no Claude numbers instead of an error.
 
+## Install (Linux)
+
+Notchage also runs on Linux, packaged as an AppImage (works on any distribution, no install step).
+
+1. Build it on a Linux machine (electron-builder cannot make Linux packages from Windows): `npm install`, then `npm run dist:linux`. The file is `dist/Notchage-<version>.AppImage`.
+2. `chmod +x Notchage-*.AppImage`, then run it.
+3. **Resume** from the notch opens the first terminal it finds: `x-terminal-emulator`, `gnome-terminal`, `konsole`, `xfce4-terminal` or `xterm`.
+
+Needs a desktop with a compositor (the notch is a transparent, always-on-top window). On GNOME the tray icon needs the AppIndicator extension. It reads the same `~/.claude`, `~/.codex` and `~/.local/share/opencode` folders as on Windows. To show a Linux button on the landing page, set `LINUX_INSTALLER_URL` to where the AppImage is hosted when running `npm run release`; the page then picks the Windows or Linux download from the visitor's system.
+
 ### Not included yet
 - **Start at login.** It does not launch with Windows by itself. Start it from the Start menu.
 - **Code signing.** Hence the SmartScreen warning.

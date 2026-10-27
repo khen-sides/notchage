@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 
+import { OS_INFO } from './useDownload'
+import type { Build, Os } from './useDownload'
+
 interface Command {
   label: string
   href?: string
@@ -18,11 +21,12 @@ const SECTIONS: Command[] = [
 interface Props {
   open: boolean
   onClose: () => void
-  downloadHref: string | null
+  os: Os
+  build: Build | null
 }
 
 // A real palette, not a decoration: opens with Ctrl+K, filters as you type, arrows move, Enter runs, Esc closes.
-export default function CommandPalette({ open, onClose, downloadHref }: Props) {
+export default function CommandPalette({ open, onClose, os, build }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const [query, setQuery] = useState('')
@@ -35,7 +39,7 @@ export default function CommandPalette({ open, onClose, downloadHref }: Props) {
     if (open) setQuery('')
   }, [open])
 
-  const commands = useMemo(() => (downloadHref ? [{ label: 'Download for Windows', file: downloadHref }, ...SECTIONS] : SECTIONS), [downloadHref])
+  const commands = useMemo(() => (build ? [{ label: `Download for ${OS_INFO[os].name}`, file: build.href }, ...SECTIONS] : SECTIONS), [os, build])
   const matches = useMemo(() => commands.filter((c) => c.label.toLowerCase().includes(query.trim().toLowerCase())), [commands, query])
 
   function run(command: Command) {
@@ -94,7 +98,7 @@ export default function CommandPalette({ open, onClose, downloadHref }: Props) {
               className='flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-paper-2 focus-visible:bg-paper-2'
             >
               <span>{c.label}</span>
-              {c.file && <span className='label'>.exe</span>}
+              {c.file && <span className='label'>{OS_INFO[os].ext}</span>}
             </button>
           </li>
         ))}

@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 
 import CommandPalette from './CommandPalette'
+import { useDownload } from './useDownload'
+import type { Downloads } from './useDownload'
 
 const LINKS = [
   { href: '#tour', label: 'Screens' },
@@ -11,11 +13,12 @@ const LINKS = [
 ]
 
 interface Props {
-  downloadHref: string | null
+  downloads: Downloads
 }
 
-export default function SiteNav({ downloadHref }: Props) {
+export default function SiteNav({ downloads }: Props) {
   const [open, setOpen] = useState(false)
+  const { os, build } = useDownload(downloads)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -56,15 +59,15 @@ export default function SiteNav({ downloadHref }: Props) {
               <span className='hidden sm:inline'>Jump to</span>
               <kbd className='font-mono text-xs text-ink'>Ctrl K</kbd>
             </button>
-            {downloadHref && (
-              <a href={downloadHref} download className='btn btn-primary'>
+            {build && (
+              <a href={build.href} download className='btn btn-primary'>
                 Download
               </a>
             )}
           </div>
         </nav>
       </header>
-      <CommandPalette open={open} onClose={() => setOpen(false)} downloadHref={downloadHref} />
+      <CommandPalette open={open} onClose={() => setOpen(false)} os={os} build={build} />
     </>
   )
 }

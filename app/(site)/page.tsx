@@ -7,11 +7,11 @@ import Tour from './_components/Tour'
 import Watch from './_components/Watch'
 
 export default function LandingPage() {
-  const { href } = getInstaller()
+  const { downloads } = getInstaller()
 
   return (
     <>
-      <SiteNav downloadHref={href} />
+      <SiteNav downloads={downloads} />
       <main>
         <Hero />
         <Tour />

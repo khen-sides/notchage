@@ -21,7 +21,7 @@ Inspired by [Codenotch](https://github.com/vinzdg/codenotch) and [Notchy for Win
 | **Other agents** | Codex and OpenCode sessions appear alongside Claude's. See [Other agents](#other-agents-codex-and-opencode). |
 | **Done alert** | When a session goes from working to idle you get a three-tone chime, a spoken "<session name> is done", and a green "done" label for about 6 seconds. In Settings, **When a session finishes** picks a female voice (default), a male voice, the chime only, or no sound. |
 | **Auto show / rest** | The notch appears by itself when a session from any watched agent starts and rests (hides) when none are running. Can be turned off in Settings. |
-| **Hide with Ctrl+H** | Hides the notch. See [Showing and hiding](#showing-and-hiding). |
+| **Hide with Ctrl+Alt+H** | Hides the notch. See [Showing and hiding](#showing-and-hiding). |
 
 ---
 
@@ -72,15 +72,15 @@ The notch follows your terminals:
 - **An agent session starts** (a new terminal running `claude`, `codex` or `opencode`): the notch appears. This can be turned off in [Settings](#settings).
 - **Sessions already running when the notch launches:** it appears.
 - **The last session closes:** the notch hides (rests).
-- **Ctrl+H:**
+- **Ctrl+Alt+H:**
   - If the notch is visible, it hides it. It stays hidden until the next *new* session starts. While hidden, finished sessions still play the chime and voice, but the notch does not pop back up.
   - If the notch is hidden, it shows it and keeps it open even when no sessions are running.
 
 The notch is a transparent window. While collapsed it is fully click-through, so it never blocks clicks on whatever is under it (for example browser tabs). It only starts catching the mouse once it has expanded. The pointer position is sampled every 100 ms, because a click-through window cannot receive hover events itself.
 
-It still draws over the middle of a browser's tab bar. Press Ctrl+H to hide it when you want the tabs clear.
+It still draws over the middle of a browser's tab bar. Press Ctrl+Alt+H to hide it when you want the tabs clear.
 
-**Warning:** Ctrl+H is registered system-wide. While the notch is running it overrides Ctrl+H (Find & Replace) in every other app. To change the key, edit `TOGGLE_KEY` in `electron/main.js`, for example `'Control+Alt+H'`.
+**Warning:** Ctrl+Alt+H is registered system-wide. While the notch is running it overrides Ctrl+Alt+H in every other app. To change the key, edit `TOGGLE_KEY` in `electron/main.js`, for example `'Control+Shift+H'`.
 
 Which sessions count: every live session from the agents you watch (see [Settings](#settings)), not only ones in Windows Terminal. A Claude session from another entry point is counted too.
 
@@ -95,13 +95,13 @@ Rest the pointer on the notch so it expands, then click **⚙ Settings** at the 
 | | On hover | Invisible until you rest the pointer on its spot at the top edge, then it opens. Moving away hides it again. |
 | **Position on the top edge** | Left / Center / Right | Pins the notch to the left corner, the middle or the right corner of the primary monitor, with a 16 px margin at the sides. The hover spot moves with it. |
 | **Rings show usage for** | Claude / Codex | Which agent's 5-hour and weekly numbers the two rings display. |
-| **Follow my agent sessions** | on / off | On: the notch appears when an agent session starts and hides when none are running. Off: it stays visible until you press Ctrl+H. |
+| **Follow my agent sessions** | on / off | On: the notch appears when an agent session starts and hides when none are running. Off: it stays visible until you press Ctrl+Alt+H. |
 | **Chime and spoken name** | on / off | The done alert sound. The green "done" label still shows when off. |
 | **Agents to watch** | Claude, Codex, OpenCode | Which agents' sessions are listed and counted. Turning one off also stops reading its files. |
 
 Settings that are missing or invalid in the file fall back to the defaults, so you can delete `settings.json` to reset everything.
 
-Ctrl+H and the "follow sessions" behavior are described in [Showing and hiding](#showing-and-hiding).
+Ctrl+Alt+H and the "follow sessions" behavior are described in [Showing and hiding](#showing-and-hiding).
 
 ## Other agents: Codex and OpenCode
 
@@ -150,7 +150,7 @@ Notes: the file only updates when a Claude Code session is replying. It carries 
 - This endpoint is **undocumented**. It is the one Claude Code's own `/usage` command uses, and it can change without notice. It is also easily rate limited, which is why the feed is preferred.
 - The response is turned into the session and weekly windows, every limit, and extra-usage credits.
 - The plan name (for example "Team") comes from your login file.
-- A refresh also happens right after a session finishes and when you show the notch with Ctrl+H, but never more than once a minute, never while it is backing off an error, and never while the feed is fresh.
+- A refresh also happens right after a session finishes and when you show the notch with Ctrl+Alt+H, but never more than once a minute, never while it is backing off an error, and never while the feed is fresh.
 
 ### Errors and rate limits
 - If a request fails, the notch keeps the last good numbers, greys the rings, shows a small amber "!" beside the logo, and shows the error message when expanded.
@@ -330,7 +330,7 @@ Most options are in the in-app [Settings](#settings) screen. These constants, at
 | `DWELL_MS` | 350 ms | How long the pointer rests on the pill before it expands |
 | `LEAVE_MS` | 300 ms | How long the pointer must be off the notch before it collapses |
 | `MOVE_GRACE_MS` | 4 s | After you change the position in Settings the notch jumps away from the pointer, so it stays open this long to be followed |
-| `TOGGLE_KEY` | `Control+H` | Hide/show shortcut |
+| `TOGGLE_KEY` | `Control+Alt+H` | Hide/show shortcut |
 | `WIDTH` / `HEIGHT` | 300 / 360 | Window size. The window is exactly as wide as the notch, so nothing transparent sits beside it |
 | `EDGE_MARGIN` | 16 px | Gap from the screen corner when the position is Left or Right |
 
@@ -351,11 +351,11 @@ Most options are in the in-app [Settings](#settings) screen. These constants, at
 | Rate limited again and again | Every app using your Claude login shares the same usage endpoint and, it seems, the same limit. Codenotch, Notchy or a second copy of this notch polling at the same time will trip it. Run only one usage notch. |
 | "Login expired" | Open Claude Code once so it refreshes `.credentials.json`. |
 | "No Claude login found" | Run `claude` once and sign in. |
-| Notch does not appear | No agent session is running, you hid it with Ctrl+H, or Display is set to "On hover" (then rest the pointer on its spot at the top edge). Start a new session, press Ctrl+H again, or change Display in Settings. |
+| Notch does not appear | No agent session is running, you hid it with Ctrl+Alt+H, or Display is set to "On hover" (then rest the pointer on its spot at the top edge). Start a new session, press Ctrl+Alt+H again, or change Display in Settings. |
 | No spoken name, only the chime | No usable speech voice. Check Windows Settings, Time & language, Speech. |
 | Voice is male | No female voice installed. Add one (see above). |
 | A second copy will not start | Only one instance runs at a time. Quit the old one from its tray icon or Task Manager. |
-| Ctrl+H stopped working in my editor | The notch has taken it. Change `TOGGLE_KEY`. |
+| Ctrl+Alt+H stopped working in my editor | The notch has taken it. Change `TOGGLE_KEY`. |
 | SmartScreen warning on install | The installer is unsigned. More info, then Run anyway. |
 
 ## Known limits

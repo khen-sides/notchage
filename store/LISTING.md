@@ -77,7 +77,7 @@ Khen Harold Paler
 Notchage is a small tray app: a notch window at the top of the screen plus a system tray icon (right-click it for Quit). No sign-in is needed to try it.
 
 On first launch the notch opens for about 8 seconds, then rests because no AI agent session is running. To see it work without any agent installed:
-1. Press Ctrl+Alt+T. This fires a test alert: a chime, a spoken session name and a green "done" label. (Ctrl+H shows or hides the notch.)
+1. Press Ctrl+Alt+T. This fires a test alert: a chime, a spoken session name and a green "done" label. (Ctrl+Alt+H shows or hides the notch.)
 2. Rest the pointer on the top-center edge of the screen to open the notch. Double-click a ring for usage details. Click "Settings" to change where it sits and when it shows.
 3. Right-click the tray icon, then Quit, to close it.
 
@@ -91,4 +91,4 @@ DRAFT. Read it and change it before you use it. This is not legal advice.
 
 ## Restricted capability: runFullTrust (MSIX only)
 
-Notchage is an Electron desktop app, so it runs as a full-trust desktop application. It needs this to (1) read the agent session files in the user's profile (.claude, .codex and .local\share\opencode), (2) draw a transparent, always-on-top window at the top edge of the screen, and (3) register global keyboard shortcuts (Ctrl+H to hide or show, Ctrl+Alt+T for a test alert), and (4) read the list of running programs through a short local PowerShell command, to tell whether an agent session still has a terminal. Nothing from this leaves the PC.
+Notchage is an Electron desktop app, so it runs as a full-trust desktop application. It needs this to (1) read the agent session files in the user's profile (.claude, .codex and .local\share\opencode), (2) draw a transparent, always-on-top window at the top edge of the screen, and (3) register global keyboard shortcuts (Ctrl+Alt+H to hide or show, Ctrl+Alt+T for a test alert), and (4) read the list of running programs through a short local PowerShell command, to tell whether an agent session still has a terminal. Nothing from this leaves the PC.

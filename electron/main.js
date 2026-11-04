@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, Menu, nativeImage, screen, Tray } = require('electron')
+const { app, BrowserWindow, globalShortcut, ipcMain, Menu, nativeImage, powerMonitor, screen, Tray } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const { readAllSessions, sortSessions, displayName } = require('./agents')
@@ -11,7 +11,7 @@ const { readToken, readPlan, readFeed, fetchUsage, backoffMs } = require('./usag
 const { inRect, collapsedRect } = require('./hover')
 
 const DEV = !!process.env.NOTCH_DEV
-const PORT = Number(process.env.NOTCH_PORT) || 3334
+let port = Number(process.env.NOTCH_PORT) || 3334
 const POLL_MS = 5 * 60 * 1000
 const REST_POLL_MS = 10 * 60 * 1000
 const MIN_REFRESH_GAP_MS = 60 * 1000
@@ -27,8 +27,8 @@ const LEAVE_MS = 300
 const MOVE_GRACE_MS = 4000
 // On launch with no agent running, the notch opens for this long so a new user can see the app started.
 const WELCOME_MS = 8000
-// Registered globally, so it overrides Ctrl+H (Find & Replace) in every other app while the notch runs.
-const TOGGLE_KEY = 'Control+H'
+// Registered globally, so it overrides Ctrl+Alt+H in every other app while the notch runs.
+const TOGGLE_KEY = 'Control+Alt+H'
 
 let win
 let timer
@@ -52,9 +52,45 @@ let settings = DEFAULTS
 let state = { usage: null, plan: null, error: null, updatedAt: null, sessions: [], closed: [], agentUsage: {}, settings }
 
 // Serve out/ over loopback so Next's absolute /_next paths resolve; file:// would break them.
+// If the port is taken, fall back to any free one: otherwise launch hangs with no window and no tray.
 function serveStatic() {
   const server = createStaticServer(path.join(__dirname, '..', 'out'))
-  return new Promise((resolve) => server.listen(PORT, '127.0.0.1', resolve))
+  return new Promise((resolve) => {
+    server.once('error', () => server.listen(0, '127.0.0.1'))
+    server.once('listening', () => {
+      port = server.address().port
+      resolve()
+    })
+    server.listen(port, '127.0.0.1')
+  })
+}
+
+const logFile = () => path.join(app.getPath('userData'), 'notchage.log')
+function log(line) {
+  try {
+    fs.appendFileSync(logFile(), `${new Date().toISOString()} ${line}\n`)
+  } catch {
+    // logging is a convenience, never fatal
+  }
+}
+
+// A crashed renderer or GPU process leaves a blank window that Electron still reports as visible. Reload it.
+function recover(reason) {
+  if (!win || win.isDestroyed()) return
+  log(`recover: ${reason}`)
+  expanded = false
+  dwellSince = 0
+  capturing = true
+  setCapture(false)
+  win.reload()
+}
+
+// Sleep, lock or a display change can drop the window below others or leave it at old coordinates.
+function reassert() {
+  if (!win || win.isDestroyed()) return
+  positionWindow()
+  win.setAlwaysOnTop(true, 'screen-saver')
+  if (win.isVisible()) win.moveTop()
 }
 
 // Last good reading survives a restart, so a rate limit at launch shows greyed numbers instead of dashes.
@@ -133,8 +169,10 @@ function positionWindow() {
 }
 
 function showNotch() {
-  if (!win || win.isVisible()) return
+  if (!win) return
+  if (win.isVisible()) return reassert()
   win.showInactive()
+  reassert()
   // Numbers may be up to REST_POLL_MS old; refresh when shown, but never while backing off a failure.
   if (failures === 0 && Date.now() - (state.updatedAt || 0) > POLL_MS) refreshNow()
 }
@@ -192,7 +230,7 @@ function hideNotch() {
   win.hide()
 }
 
-// Ctrl+H hides until the next new session starts; a hidden notch still plays done alerts, it just stays away.
+// Ctrl+Alt+H hides until the next new session starts; a hidden notch still plays done alerts, it just stays away.
 // Pressing it again shows the notch and keeps it even with no sessions running.
 function toggleShown() {
   if (win.isVisible()) {
@@ -308,7 +346,7 @@ function createTray() {
 }
 
 // With no agent running the notch would stay hidden and the app would look like it did nothing.
-// So it opens briefly on launch. Starting an agent or using Ctrl+H takes over from there.
+// So it opens briefly on launch. Starting an agent or using Ctrl+Alt+H takes over from there.
 function welcome() {
   if (liveCount() > 0 || !settings.followSessions) return
   graceUntil = Date.now() + WELCOME_MS
@@ -338,10 +376,21 @@ function createWindow() {
   win.setAlwaysOnTop(true, 'screen-saver')
   win.setIgnoreMouseEvents(true)
   positionWindow()
-  win.loadURL(DEV ? 'http://localhost:3333/notch' : `http://127.0.0.1:${PORT}/notch`)
+  win.loadURL(DEV ? 'http://localhost:3333/notch' : `http://127.0.0.1:${port}/notch`)
+  win.webContents.on('render-process-gone', (_e, d) => recover(`renderer ${d.reason}`))
+  win.on('unresponsive', () => win.webContents.forcefullyCrashRenderer())
 }
 
 if (!app.requestSingleInstanceLock()) app.quit()
+
+// Opening Notchage again while it runs brings the notch back instead of doing nothing.
+app.on('second-instance', () => {
+  manualShown = true
+  showNotch()
+})
+app.on('child-process-gone', (_e, d) => {
+  if (d.type === 'GPU') recover(`gpu ${d.reason}`)
+})
 
 app.whenReady().then(async () => {
   if (!DEV) await serveStatic()
@@ -360,6 +409,8 @@ app.whenReady().then(async () => {
   hoverTimer = setInterval(watchHover, 100)
   globalShortcut.register(TOGGLE_KEY, toggleShown)
   globalShortcut.register('Control+Alt+T', () => notifyDone(['test-session-1']))
+  for (const ev of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(ev, reassert)
+  for (const ev of ['resume', 'unlock-screen']) powerMonitor.on(ev, reassert)
 })
 
 ipcMain.handle('get-state', () => state)

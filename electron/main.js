@@ -165,7 +165,8 @@ function positionWindow() {
   if (!win) return
   const d = screen.getPrimaryDisplay().bounds
   const x = settings.position === 'left' ? d.x + EDGE_MARGIN : settings.position === 'right' ? d.x + d.width - WIDTH - EDGE_MARGIN : d.x + Math.round((d.width - WIDTH) / 2)
-  win.setPosition(x, d.y)
+  // setBounds, not setPosition: on a fractional DPI scale Windows can drift the window size, which shifts the centre.
+  win.setBounds({ x, y: d.y, width: WIDTH, height: HEIGHT })
 }
 
 function showNotch() {

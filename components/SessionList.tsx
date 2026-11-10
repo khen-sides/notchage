@@ -22,10 +22,14 @@ export default function SessionList({ sessions, closed, now, onResume, onForget 
       {empty && <li className='text-white/60'>No agent sessions running. Start Claude Code, Codex or OpenCode and it shows up here.</li>}
       {sessions.slice(0, MAX_SESSIONS).map((s) => (
         <li key={s.id} className='flex items-center gap-2 py-0.5' title={s.cwd}>
-          <span className={`size-2 shrink-0 rounded-full ${s.status === 'busy' ? 'dot-busy bg-white' : 'bg-white/30'}`} />
-          <span className={`truncate ${s.status === 'busy' ? '' : 'text-white/60'}`}>{s.name}</span>
+          <span className={`size-2 shrink-0 rounded-full ${s.status === 'waiting' ? 'dot-busy bg-amber-400' : s.status === 'busy' ? 'dot-busy bg-white' : 'bg-white/30'}`} />
+          <span className={`truncate ${s.status === 'idle' ? 'text-white/60' : ''}`}>{s.name}</span>
           {mixed && <span className='shrink-0 rounded bg-white/10 px-1 text-[9px] text-white/60'>{AGENT_LABELS[s.agent]}</span>}
-          <span className='ml-auto shrink-0 text-white/60'>{s.status === 'busy' ? 'working' : formatAgo(s.updatedAt, now)}</span>
+          {s.status === 'waiting' ? (
+            <span className='ml-auto max-w-[130px] shrink-0 truncate text-amber-400'>{s.waitingFor || 'needs you'}</span>
+          ) : (
+            <span className='ml-auto shrink-0 text-white/60'>{s.status === 'busy' ? 'working' : formatAgo(s.updatedAt, now)}</span>
+          )}
         </li>
       ))}
       {sessions.length > MAX_SESSIONS && <li className='pt-0.5 text-white/60'>+{sessions.length - MAX_SESSIONS} more</li>}

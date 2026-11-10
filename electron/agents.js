@@ -10,9 +10,9 @@ const READERS = {
   opencode: readOpenCodeSessions,
 }
 
-// Sessions that still have a terminal come first, then working ones, then the most recently active.
+// Sessions waiting on the user come first, then working ones, then the most recently active.
 function sortSessions(sessions) {
-  const rank = (s) => (s.status === 'busy' ? 0 : 1)
+  const rank = (s) => ['waiting', 'busy', 'idle'].indexOf(s.status)
   return sessions.sort((a, b) => rank(a) - rank(b) || b.updatedAt - a.updatedAt)
 }
 

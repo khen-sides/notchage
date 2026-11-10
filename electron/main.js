@@ -276,6 +276,8 @@ function pollSessions() {
   // busy -> idle on the same session means the agent finished its turn; a session that just vanished is not "done".
   const wasBusy = new Set(state.sessions.filter((s) => s.status === 'busy').map((s) => s.id))
   const finished = sessions.filter((s) => s.status === 'idle' && wasBusy.has(s.id))
+  // busy -> waiting: the turn paused on a permission prompt or a question. Only from busy, so a dialog the user opened stays quiet.
+  const asking = sessions.filter((s) => s.status === 'waiting' && wasBusy.has(s.id))
   const known = new Set(state.sessions.map((s) => s.id))
   const started = sessions.some((s) => !known.has(s.id))
   publish({ sessions })
@@ -288,6 +290,7 @@ function pollSessions() {
     notifyDone(finished.map(displayName))
     if (failures === 0) refreshNow()
   }
+  if (asking.length) win?.webContents.send('waiting', asking.map(displayName))
 }
 
 // On failure keep the last good numbers; the UI greys them out and shows the error.

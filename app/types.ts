@@ -43,7 +43,10 @@ export interface Session {
   agent: AgentId
   name: string
   cwd: string
-  status: 'busy' | 'idle'
+  // 'waiting': the turn is paused on the user, usually a permission prompt. Claude only.
+  status: 'busy' | 'waiting' | 'idle'
+  // What it waits for, in Claude Code's own words ("approve Bash"). Empty unless waiting.
+  waitingFor?: string
   entrypoint: string
   updatedAt: number
 }
@@ -94,6 +97,7 @@ declare global {
       getState: () => Promise<NotchState>
       onState: (cb: (state: NotchState) => void) => () => void
       onDone: (cb: (names: string[]) => void) => () => void
+      onWaiting: (cb: (names: string[]) => void) => () => void
       onExpand: (cb: () => void) => () => void
       onCollapse: (cb: () => void) => () => void
       resumeSession: (id: string) => Promise<ResumeResult>

@@ -36,7 +36,9 @@ function readSessions(dir = SESSIONS_DIR, isAlive = pidAlive) {
         procStart: s.procStart,
         name: s.name || path.basename(s.cwd || '') || String(s.pid),
         cwd: s.cwd || '',
-        status: s.status === 'busy' ? 'busy' : 'idle',
+        // 'waiting' is a turn paused on the user (a permission prompt, a question); waitingFor says what for, e.g. "approve Bash"
+        status: s.status === 'busy' || s.status === 'waiting' ? s.status : 'idle',
+        waitingFor: typeof s.waitingFor === 'string' ? s.waitingFor : '',
         entrypoint: s.entrypoint || '',
         updatedAt: s.updatedAt || 0,
       })
@@ -44,7 +46,8 @@ function readSessions(dir = SESSIONS_DIR, isAlive = pidAlive) {
       // half-written file; the next poll reads it
     }
   }
-  return sessions.sort((a, b) => (a.status === b.status ? b.updatedAt - a.updatedAt : a.status === 'busy' ? -1 : 1))
+  const rank = (s) => ['waiting', 'busy', 'idle'].indexOf(s.status)
+  return sessions.sort((a, b) => rank(a) - rank(b) || b.updatedAt - a.updatedAt)
 }
 
 module.exports = { readSessions }

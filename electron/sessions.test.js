@@ -23,6 +23,15 @@ test('drops dead pids, ignores .key files and bad json, sorts busy first', () =>
   assert.deepStrictEqual(r.map((s) => s.name), ['busy-old', 'idle-new'])
 })
 
+test('a session paused on a permission prompt is waiting, not idle, and sorts first', () => {
+  const dir = setup({
+    '1.json': JSON.stringify({ pid: 1, name: 'busy', status: 'busy', updatedAt: 300 }),
+    '2.json': JSON.stringify({ pid: 2, name: 'asking', status: 'waiting', waitingFor: 'approve Bash', updatedAt: 100 }),
+  })
+  const r = readSessions(dir, () => true)
+  assert.deepStrictEqual(r.map((s) => [s.name, s.status, s.waitingFor]), [['asking', 'waiting', 'approve Bash'], ['busy', 'busy', '']])
+})
+
 test('missing directory gives an empty list', () => {
   assert.deepStrictEqual(readSessions(path.join(os.tmpdir(), 'nope-notch-xyz')), [])
 })

@@ -29,6 +29,7 @@ export interface NotchViewProps {
 export default function NotchView({ state, now, open, done, view, setView, toggleDetails, onSettingsChange, note, onResume, onForget, notchRef }: NotchViewProps) {
   const { usage, error, sessions, closed, agentUsage, settings } = state
   const busy = sessions.filter((s) => s.status === 'busy').length
+  const waiting = sessions.filter((s) => s.status === 'waiting').map((s) => s.name)
   const codexRings = settings.ringAgent === 'codex'
   const ringUsage = codexRings ? (agentUsage.codex ?? null) : usage
   const ringError = codexRings ? null : error
@@ -40,7 +41,7 @@ export default function NotchView({ state, now, open, done, view, setView, toggl
           <button type='button' onDoubleClick={toggleDetails} aria-label='Double-click for all usage details' className='ring-slot ring-slot-l rounded-full'>
             <Ring window={ringUsage?.session ?? null} stale={!!ringError} />
           </button>
-          <StatusIndicator agent={settings.ringAgent} done={done} busy={busy} error={!!error} />
+          <StatusIndicator agent={settings.ringAgent} done={done} waiting={waiting} busy={busy} error={!!error} />
           <button type='button' onDoubleClick={toggleDetails} aria-label='Double-click for all usage details' className='ring-slot ring-slot-r rounded-full'>
             <Ring window={ringUsage?.weekly ?? null} stale={!!ringError} />
           </button>

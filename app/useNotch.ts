@@ -52,9 +52,9 @@ const FEMALE_VOICE = /zira|aria|jenny|hazel|susan|eva|catherine|sonia|libby/i
 const MALE_VOICE = /david|mark|guy|ryan|george|james|richard|christopher|eric|roger|davis/i
 
 // "personal-website-75" -> "personal website": drop the trailing counter and the hyphens so it reads naturally.
-function speakDone(names: string[], gender: 'female' | 'male') {
+function speak(names: string[], gender: 'female' | 'male', one: string, many: string) {
   const spoken = names.map((n) => n.replace(/-\d+$/, '').replace(/[-_]/g, ' '))
-  const text = spoken.length > 1 ? `${spoken.length} sessions are done` : `${spoken[0]} is done`
+  const text = spoken.length > 1 ? `${spoken.length} ${many}` : `${spoken[0]} ${one}`
   const utterance = new SpeechSynthesisUtterance(text)
   const voice = window.speechSynthesis.getVoices().find((v) => (gender === 'female' ? FEMALE_VOICE : MALE_VOICE).test(v.name) && v.lang.startsWith('en'))
   if (voice) utterance.voice = voice
@@ -90,14 +90,19 @@ export function useNotch() {
     window.speechSynthesis.getVoices() // the voice list loads lazily; touch it so it is ready by the first alert
     window.notch.getState().then(setState)
     const offState = window.notch.onState(setState)
-    const offDone = window.notch.onDone((names) => {
+    const sound = (names: string[], one: string, many: string) => {
       const mode = alertRef.current
       if (mode !== 'off') chime()
-      if (mode === 'female' || mode === 'male') setTimeout(() => speakDone(names, mode), 800)
+      if (mode === 'female' || mode === 'male') setTimeout(() => speak(names, mode, one, many), 800)
+    }
+    const offDone = window.notch.onDone((names) => {
+      sound(names, 'is done', 'sessions are done')
       setDone(names)
       clearTimeout(doneTimer.current)
       doneTimer.current = setTimeout(() => setDone(null), DONE_MS)
     })
+    // No timer here: the amber label comes from the session's own status and stays until the prompt is answered.
+    const offWaiting = window.notch.onWaiting((names) => sound(names, 'needs your permission', 'sessions need your permission'))
     const offExpand = window.notch.onExpand(() => setExpanded(true))
     const offCollapse = window.notch.onCollapse(() => {
       setExpanded(false)
@@ -108,6 +113,7 @@ export function useNotch() {
     return () => {
       offState()
       offDone()
+      offWaiting()
       offExpand()
       offCollapse()
       clearInterval(tick)

@@ -95,6 +95,7 @@ export function createMockNotch(): MockNotch {
     getState: () => Promise.resolve(view()),
     onState: (cb) => subscribe(stateListeners, cb),
     onDone: (cb) => subscribe(doneListeners, cb),
+    onWaiting: () => () => {},
     onExpand: (cb) => subscribe(expandListeners, cb),
     onCollapse: (cb) => subscribe(collapseListeners, cb),
     setSettings: (change: SettingsChange) => {

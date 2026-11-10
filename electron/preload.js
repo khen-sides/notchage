@@ -12,6 +12,11 @@ contextBridge.exposeInMainWorld('notch', {
     ipcRenderer.on('done', handler)
     return () => ipcRenderer.removeListener('done', handler)
   },
+  onWaiting: (cb) => {
+    const handler = (_e, names) => cb(names)
+    ipcRenderer.on('waiting', handler)
+    return () => ipcRenderer.removeListener('waiting', handler)
+  },
   onExpand: (cb) => {
     ipcRenderer.on('expand', cb)
     return () => ipcRenderer.removeListener('expand', cb)

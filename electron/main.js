@@ -180,7 +180,8 @@ function checkAway() {
   }
   if (awayNotified) return
   awayNotified = true
-  new Notification({ title: 'Notchage', body: 'No activity for 2 minutes. Come back to your laptop.' }).show()
+  // Stays until dismissed: the user is away by definition, so a 5 s toast is gone before they look.
+  new Notification({ title: 'Notchage', body: 'No activity for 2 minutes. Come back to your laptop.', timeoutType: 'never' }).show()
   win?.webContents.send('away')
 }
 

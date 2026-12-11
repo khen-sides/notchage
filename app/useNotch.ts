@@ -103,7 +103,12 @@ export function useNotch() {
     })
     // No timer here: the amber label comes from the session's own status and stays until the prompt is answered.
     const offWaiting = window.notch.onWaiting((names) => sound(names, 'needs your permission', 'sessions need your permission'))
-    const offAway = window.notch.onAway(() => sound(['Hey'], 'come back to your laptop', ''))
+    // The user asked for this reminder, so it chimes even with session alerts off; the voice still follows the setting.
+    const offAway = window.notch.onAway(() => {
+      const mode = alertRef.current
+      chime()
+      if (mode === 'female' || mode === 'male') setTimeout(() => speak(['Hey'], mode, 'come back to your laptop', ''), 800)
+    })
     const offExpand = window.notch.onExpand(() => setExpanded(true))
     const offCollapse = window.notch.onCollapse(() => {
       setExpanded(false)

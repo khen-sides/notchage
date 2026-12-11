@@ -98,6 +98,7 @@ declare global {
       onState: (cb: (state: NotchState) => void) => () => void
       onDone: (cb: (names: string[]) => void) => () => void
       onWaiting: (cb: (names: string[]) => void) => () => void
+      onAway: (cb: () => void) => () => void
       onExpand: (cb: () => void) => () => void
       onCollapse: (cb: () => void) => () => void
       resumeSession: (id: string) => Promise<ResumeResult>

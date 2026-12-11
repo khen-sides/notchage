@@ -132,7 +132,7 @@ How the "working to idle" done alert works is the same for all three: the sessio
 
 ### Usage numbers: two sources
 
-**1. The status line feed (preferred, no API calls).** Claude Code passes its own 5-hour and weekly numbers (`rate_limits`) to a configured status line command after each reply. A tiny script, `scripts/notch-statusline-tap.js`, saves them to `%USERPROFILE%\.claude\notch-usage.json` and prints nothing, so your status line stays empty. The notch reads that file every 5 seconds. While the file is less than 30 minutes old, **the usage endpoint is not called at all**, which avoids rate limits.
+**1. The status line feed (preferred, no API calls).** Claude Code passes its own 5-hour and weekly numbers (`rate_limits`) to a configured status line command after each reply. A tiny script, `scripts/notch-statusline-tap.js`, saves them to `%USERPROFILE%\.claude\notch-usage.json` and prints nothing, so your status line stays empty. The notch reads that file every 5 seconds. While the file is less than 30 minutes old, the usage endpoint is called only every 10 minutes, which avoids rate limits. That call still matters: the feed only sees replies in Claude Code on this PC, not use in Claude Desktop, claude.ai or on another computer, which counts against the same limits.
 
 Set it up once:
 1. Copy `scripts/notch-statusline-tap.js` to `%USERPROFILE%\.claude\notch-statusline-tap.js`.
@@ -146,7 +146,7 @@ Set it up once:
 Notes: the file only updates when a Claude Code session is replying. It carries the 5-hour and weekly windows, but no extra-usage credits and no per-model limits. A window whose reset time has passed is dropped, as Claude Code does. Verified on a **Team** plan. The Claude Code docs say `rate_limits` is only sent for Pro and Max plans or behind a gateway, so on some plans it may be absent.
 
 **2. The usage endpoint (fallback).**
-- Used only when the feed is missing or older than 30 minutes. Every 5 minutes while a session is busy, every 10 minutes when none is (the "rest" mode), the app asks Anthropic's usage endpoint: `GET https://api.anthropic.com/api/oauth/usage` with your Claude Code OAuth token.
+- With no fresh feed: every 5 minutes while a session is busy, every 10 minutes when none is (the "rest" mode), the app asks Anthropic's usage endpoint: `GET https://api.anthropic.com/api/oauth/usage` with your Claude Code OAuth token. With a fresh feed: every 10 minutes. The newest reading, from either source, is shown. A window whose reset time has passed shows 0% until the next reading.
 - This endpoint is **undocumented**. It is the one Claude Code's own `/usage` command uses, and it can change without notice. It is also easily rate limited, which is why the feed is preferred.
 - The response is turned into the session and weekly windows, every limit, and extra-usage credits.
 - The plan name (for example "Team") comes from your login file.

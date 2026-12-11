@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, Menu, nativeImage, powerMonitor, screen, Tray } = require('electron')
+const { app, BrowserWindow, globalShortcut, ipcMain, Menu, nativeImage, Notification, powerMonitor, screen, Tray } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const { readAllSessions, sortSessions, displayName } = require('./agents')
@@ -7,7 +7,7 @@ const { openResumeTerminal } = require('./resume')
 const { createStaticServer } = require('./static-server')
 const { readCodexUsage } = require('./providers/codex')
 const { DEFAULTS, normalize, loadSettings, saveSettings } = require('./settings')
-const { readToken, readPlan, readFeed, fetchUsage, backoffMs } = require('./usage')
+const { readToken, readPlan, readFeed, fetchUsage, backoffMs, expireWindows } = require('./usage')
 const { inRect, collapsedRect } = require('./hover')
 
 const DEV = !!process.env.NOTCH_DEV
@@ -15,8 +15,11 @@ let port = Number(process.env.NOTCH_PORT) || 3334
 const POLL_MS = 5 * 60 * 1000
 const REST_POLL_MS = 10 * 60 * 1000
 const MIN_REFRESH_GAP_MS = 60 * 1000
-// While Claude Code's own numbers (the status line feed) are this fresh, the usage endpoint is not called at all.
+// While Claude Code's own numbers (the status line feed) are this fresh, the usage endpoint is only called at the rest pace,
+// to catch use the feed never sees (Claude Desktop, claude.ai, another PC).
 const FEED_FRESH_MS = 30 * 60 * 1000
+// Seconds with no keyboard or mouse input before the come-back reminder.
+const AWAY_S = 120
 const WIDTH = 300
 const HEIGHT = 520
 const EDGE_MARGIN = 16
@@ -45,6 +48,7 @@ let hoverTimer
 let polling = false
 let lastAttempt = 0
 let feedAt = 0
+let awayNotified = false
 let codexAt = 0
 let seenSessions = new Map()
 let sessionTimer
@@ -125,12 +129,19 @@ const feedFresh = () => Date.now() - feedAt < FEED_FRESH_MS
 // Local file read, no network: Claude Code's own numbers, written by the status line tap after each reply.
 function pollFeed() {
   if (!settings.agents.claude) return
+  const expired = expireWindows(state.usage)
+  if (expired) publish({ usage: expired })
   const feed = readFeed()
   if (!feed || feed.updatedAt === feedAt) return
   feedAt = feed.updatedAt
   failures = 0
   publish({
-    usage: { ...feed.usage, credits: state.usage?.credits ?? null },
+    // The feed has no per-model limits or credits, so those keep the endpoint's last values.
+    usage: {
+      ...feed.usage,
+      limits: [...feed.usage.limits, ...(state.usage?.limits || []).filter((l) => l.scope)],
+      credits: state.usage?.credits ?? null,
+    },
     plan: readPlan(),
     error: null,
     updatedAt: feed.updatedAt,
@@ -159,6 +170,18 @@ function refreshNow() {
 
 function notifyDone(names) {
   win?.webContents.send('done', names)
+}
+
+// One reminder per idle stretch; the next key press or mouse move re-arms it.
+function checkAway() {
+  if (powerMonitor.getSystemIdleTime() < AWAY_S) {
+    awayNotified = false
+    return
+  }
+  if (awayNotified) return
+  awayNotified = true
+  new Notification({ title: 'Notchage', body: 'No activity for 2 minutes. Come back to your laptop.' }).show()
+  win?.webContents.send('away')
 }
 
 function positionWindow() {
@@ -268,6 +291,7 @@ function updateClosed(sessions) {
 
 // Local file reads only, so this polls far faster than the network usage call; only changes are pushed.
 function pollSessions() {
+  checkAway()
   pollFeed()
   pollCodexUsage()
   const sessions = sortSessions(readAllSessions(settings.agents))
@@ -296,7 +320,7 @@ function pollSessions() {
 // On failure keep the last good numbers; the UI greys them out and shows the error.
 async function poll() {
   if (polling) return
-  if (feedFresh() || !settings.agents.claude) {
+  if (!settings.agents.claude) {
     clearTimeout(timer)
     timer = setTimeout(poll, REST_POLL_MS)
     return
@@ -304,7 +328,8 @@ async function poll() {
   polling = true
   lastAttempt = Date.now()
   // Rest: with nothing running, usage barely changes, so poll rarely; it is refreshed when shown or when a session finishes.
-  let wait = state.sessions.some((s) => s.status === 'busy') ? POLL_MS : REST_POLL_MS
+  // A fresh feed already gives this PC's numbers live, so the endpoint is only needed at the rest pace.
+  let wait = !feedFresh() && state.sessions.some((s) => s.status === 'busy') ? POLL_MS : REST_POLL_MS
   try {
     publish({ usage: await fetchUsage(readToken()), plan: readPlan(), error: null, updatedAt: Date.now() })
     saveCache()
@@ -395,6 +420,9 @@ app.on('second-instance', () => {
 app.on('child-process-gone', (_e, d) => {
   if (d.type === 'GPU') recover(`gpu ${d.reason}`)
 })
+
+// Windows shows toasts only for an app id that matches the installer's shortcut.
+app.setAppUserModelId('dev.khen.notchage')
 
 app.whenReady().then(async () => {
   if (!DEV) await serveStatic()

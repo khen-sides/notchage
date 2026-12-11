@@ -103,6 +103,7 @@ export function useNotch() {
     })
     // No timer here: the amber label comes from the session's own status and stays until the prompt is answered.
     const offWaiting = window.notch.onWaiting((names) => sound(names, 'needs your permission', 'sessions need your permission'))
+    const offAway = window.notch.onAway(() => sound(['Hey'], 'come back to your laptop', ''))
     const offExpand = window.notch.onExpand(() => setExpanded(true))
     const offCollapse = window.notch.onCollapse(() => {
       setExpanded(false)
@@ -114,6 +115,7 @@ export function useNotch() {
       offState()
       offDone()
       offWaiting()
+      offAway()
       offExpand()
       offCollapse()
       clearInterval(tick)

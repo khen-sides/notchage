@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert')
-const { normalize, backoffMs } = require('./usage')
+const { normalize, backoffMs, expireWindows } = require('./usage')
 
 test('normalize prefers limits', () => {
   const r = normalize({
@@ -89,4 +89,22 @@ test('backoff doubles, caps at 15 min, honours Retry-After', () => {
   assert.strictEqual(backoffMs(2), 240000)
   assert.strictEqual(backoffMs(10), 900000)
   assert.strictEqual(backoffMs(0, 3600000), 3600000)
+})
+
+test('expireWindows zeroes windows past their reset and leaves live ones alone', () => {
+  const now = Date.parse('2026-12-11T12:00:00Z')
+  const past = '2026-12-11T11:00:00Z'
+  const future = '2026-12-11T15:00:00Z'
+  const usage = {
+    session: { percent: 80, resetsAt: past },
+    weekly: { percent: 40, resetsAt: future },
+    limits: [{ kind: 'weekly_opus', percent: 90, resetsAt: past, severity: 'warning', scope: 'opus' }],
+    credits: null,
+  }
+  const out = expireWindows(usage, now)
+  assert.equal(out.session.percent, 0)
+  assert.equal(out.weekly, usage.weekly)
+  assert.deepEqual(out.limits[0], { kind: 'weekly_opus', percent: 0, resetsAt: past, severity: 'normal', scope: 'opus' })
+  assert.equal(expireWindows(out, now), null)
+  assert.equal(expireWindows(null, now), null)
 })

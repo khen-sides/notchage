@@ -117,4 +117,16 @@ function backoffMs(failures, retryAfterMs = 0) {
   return Math.max(Math.min(60000 * 2 ** failures, 15 * 60000), retryAfterMs)
 }
 
-module.exports = { readToken, readPlan, readFeed, normalize, fetchUsage, backoffMs }
+// A window past its reset time has no use in it yet, so it reads 0% until the next reading arrives.
+// Returns null when nothing expired, so the caller only publishes real changes.
+function expireWindows(usage, now = Date.now()) {
+  if (!usage) return null
+  const reset = (w) =>
+    w && w.percent > 0 && w.resetsAt && new Date(w.resetsAt).getTime() <= now ? { ...w, percent: 0, severity: 'normal' } : w
+  const limits = usage.limits || []
+  const next = { ...usage, session: reset(usage.session), weekly: reset(usage.weekly), limits: limits.map(reset) }
+  const changed = next.session !== usage.session || next.weekly !== usage.weekly || next.limits.some((l, i) => l !== limits[i])
+  return changed ? next : null
+}
+
+module.exports = { readToken, readPlan, readFeed, normalize, fetchUsage, backoffMs, expireWindows }

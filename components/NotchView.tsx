@@ -15,6 +15,8 @@ export interface NotchViewProps {
   now: number
   open: boolean
   done: string[] | null
+  // No keyboard or mouse input for 2 minutes: the pill widens with a come-back label.
+  away?: boolean
   view: View
   setView: (view: View) => void
   toggleDetails: () => void
@@ -26,7 +28,7 @@ export interface NotchViewProps {
 }
 
 // Pure and prop-driven so the Electron window, the landing page demo and the static tour frames all render the same UI.
-export default function NotchView({ state, now, open, done, view, setView, toggleDetails, onSettingsChange, note, onResume, onForget, notchRef }: NotchViewProps) {
+export default function NotchView({ state, now, open, done, away, view, setView, toggleDetails, onSettingsChange, note, onResume, onForget, notchRef }: NotchViewProps) {
   const { usage, error, sessions, closed, agentUsage, settings } = state
   const busy = sessions.filter((s) => s.status === 'busy').length
   const waiting = sessions.filter((s) => s.status === 'waiting').map((s) => s.name)
@@ -36,12 +38,19 @@ export default function NotchView({ state, now, open, done, view, setView, toggl
 
   return (
     <main className='flex justify-center'>
-      <div ref={notchRef} className='notch w-[300px] bg-black px-5 pt-1.5 text-white' data-open={open} data-mode={settings.display}>
-        <div className='flex h-[34px] items-center justify-between px-9'>
+      <div ref={notchRef} className='notch w-[300px] bg-black px-5 pt-1.5 text-white' data-open={open} data-mode={settings.display} data-away={!!away}>
+        <div className='relative flex h-[34px] items-center justify-between px-9'>
           <button type='button' onDoubleClick={toggleDetails} aria-label='Double-click for all usage details' className='ring-slot ring-slot-l rounded-full'>
             <Ring window={ringUsage?.session ?? null} stale={!!ringError} />
           </button>
-          <StatusIndicator agent={settings.ringAgent} done={done} waiting={waiting} busy={busy} error={!!error} />
+          {away ? (
+            <span className='status-slot absolute inset-x-0 flex items-center justify-center gap-1.5 whitespace-nowrap text-[11px] font-semibold text-sky-300'>
+              <span className='dot-busy size-2 shrink-0 rounded-full bg-current' />
+              Come back to your laptop
+            </span>
+          ) : (
+            <StatusIndicator agent={settings.ringAgent} done={done} waiting={waiting} busy={busy} error={!!error} />
+          )}
           <button type='button' onDoubleClick={toggleDetails} aria-label='Double-click for all usage details' className='ring-slot ring-slot-r rounded-full'>
             <Ring window={ringUsage?.weekly ?? null} stale={!!ringError} />
           </button>

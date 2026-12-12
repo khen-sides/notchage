@@ -77,6 +77,7 @@ export function useNotch() {
   const [now, setNow] = useState(() => Date.now())
   const [expanded, setExpanded] = useState(false)
   const [done, setDone] = useState<string[] | null>(null)
+  const [away, setAway] = useState(false)
   const [view, setView] = useState<View>('main')
   const [note, setNote] = useState<string | null>(null)
   const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -106,9 +107,11 @@ export function useNotch() {
     // The user asked for this reminder, so it chimes even with session alerts off; the voice still follows the setting.
     const offAway = window.notch.onAway(() => {
       const mode = alertRef.current
+      setAway(true)
       chime()
       if (mode === 'female' || mode === 'male') setTimeout(() => speak(['Hey'], mode, 'come back to your laptop', ''), 800)
     })
+    const offBack = window.notch.onBack(() => setAway(false))
     const offExpand = window.notch.onExpand(() => setExpanded(true))
     const offCollapse = window.notch.onCollapse(() => {
       setExpanded(false)
@@ -121,6 +124,7 @@ export function useNotch() {
       offDone()
       offWaiting()
       offAway()
+      offBack()
       offExpand()
       offCollapse()
       clearInterval(tick)
@@ -157,5 +161,5 @@ export function useNotch() {
     window.notch.forgetSession(id)
   }
 
-  return { state, now, open, done, view, setView, toggleDetails, notchRef, note, resume, forget }
+  return { state, now, open, done, away, view, setView, toggleDetails, notchRef, note, resume, forget }
 }

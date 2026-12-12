@@ -97,6 +97,7 @@ export function createMockNotch(): MockNotch {
     onDone: (cb) => subscribe(doneListeners, cb),
     onWaiting: () => () => {},
     onAway: () => () => {},
+    onBack: () => () => {},
     onExpand: (cb) => subscribe(expandListeners, cb),
     onCollapse: (cb) => subscribe(collapseListeners, cb),
     setSettings: (change: SettingsChange) => {

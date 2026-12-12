@@ -21,6 +21,10 @@ contextBridge.exposeInMainWorld('notch', {
     ipcRenderer.on('away', cb)
     return () => ipcRenderer.removeListener('away', cb)
   },
+  onBack: (cb) => {
+    ipcRenderer.on('back', cb)
+    return () => ipcRenderer.removeListener('back', cb)
+  },
   onExpand: (cb) => {
     ipcRenderer.on('expand', cb)
     return () => ipcRenderer.removeListener('expand', cb)

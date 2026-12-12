@@ -15,6 +15,12 @@
   clip-path: inset(0 0 0 0 round 0 0 22px 22px);
 }
 
+/* Away reminder: the minimized pill widens to fit its label, and shows even in "on hover" mode. */
+.notch[data-away='true']:not([data-open='true']) {
+  clip-path: inset(0 52px calc(100% - 26px) 52px round 0 0 13px 13px);
+  opacity: 1;
+}
+
 /* Minimized: a 96x26 pill showing only the logo. On hover the rings fade in and slide to the corners (px-9 header padding = 36px). */
 .ring-slot,
 .status-slot {

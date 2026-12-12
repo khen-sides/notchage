@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, Menu, nativeImage, Notification, powerMonitor, screen, Tray } = require('electron')
+const { app, BrowserWindow, globalShortcut, ipcMain, Menu, nativeImage, powerMonitor, screen, Tray } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const { readAllSessions, sortSessions, displayName } = require('./agents')
@@ -172,17 +172,18 @@ function notifyDone(names) {
   win?.webContents.send('done', names)
 }
 
-// One reminder per idle stretch; the next key press or mouse move re-arms it.
+// The notch widens with a come-back label until the next key press or mouse move; one reminder per idle stretch.
 function checkAway() {
-  if (powerMonitor.getSystemIdleTime() < AWAY_S) {
-    awayNotified = false
+  const idle = powerMonitor.getSystemIdleTime() >= AWAY_S
+  if (idle === awayNotified) return
+  awayNotified = idle
+  if (idle) {
+    showNotch()
+    win?.webContents.send('away')
     return
   }
-  if (awayNotified) return
-  awayNotified = true
-  // Stays until dismissed: the user is away by definition, so a 5 s toast is gone before they look.
-  new Notification({ title: 'Notchage', body: 'No activity for 2 minutes. Come back to your laptop.', timeoutType: 'never' }).show()
-  win?.webContents.send('away')
+  win?.webContents.send('back')
+  if (settings.followSessions && liveCount() === 0 && !manualShown) hideNotch()
 }
 
 function positionWindow() {
@@ -421,9 +422,6 @@ app.on('second-instance', () => {
 app.on('child-process-gone', (_e, d) => {
   if (d.type === 'GPU') recover(`gpu ${d.reason}`)
 })
-
-// Windows shows toasts only for an app id that matches the installer's shortcut.
-app.setAppUserModelId('dev.khen.notchage')
 
 app.whenReady().then(async () => {
   if (!DEV) await serveStatic()

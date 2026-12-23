@@ -14,7 +14,7 @@ import type { DemoControls, MockNotch } from './mockNotch'
 const DWELL_MS = 350
 const LEAVE_MS = 300
 const MOVE_GRACE_MS = 4000
-const NOTCH_W = 300
+const NOTCH_W = 340
 const PILL_W = 96
 const PILL_H = 26
 

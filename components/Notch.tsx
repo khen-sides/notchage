@@ -6,7 +6,7 @@ import { useNotch } from '@/app/useNotch'
 
 // The live notch: state comes from the window.notch bridge, which Electron's preload (or the landing page's mock) provides.
 export default function Notch() {
-  const { state, now, open, done, away, view, setView, toggleDetails, notchRef, note, resume, forget } = useNotch()
+  const { state, now, open, done, away, view, setView, openDetails, notchRef, note, resume, forget, focus } = useNotch()
 
   return (
     <NotchView
@@ -17,7 +17,8 @@ export default function Notch() {
       away={away}
       view={view}
       setView={setView}
-      toggleDetails={toggleDetails}
+      openDetails={openDetails}
+      onFocus={focus}
       note={note}
       onResume={resume}
       onForget={forget}

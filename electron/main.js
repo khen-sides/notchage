@@ -7,8 +7,9 @@ const { openResumeTerminal } = require('./resume')
 const { createStaticServer } = require('./static-server')
 const { readCodexUsage } = require('./providers/codex')
 const { DEFAULTS, normalize, loadSettings, saveSettings } = require('./settings')
+const { startFocus, startBreak, advance } = require('./focus')
 const { readToken, readPlan, readFeed, fetchUsage, backoffMs, expireWindows } = require('./usage')
-const { inRect, collapsedRect } = require('./hover')
+const { inRect, collapsedRect, openRect, heldOver } = require('./hover')
 
 const DEV = !!process.env.NOTCH_DEV
 let port = Number(process.env.NOTCH_PORT) || 3334
@@ -20,7 +21,7 @@ const MIN_REFRESH_GAP_MS = 60 * 1000
 const FEED_FRESH_MS = 30 * 60 * 1000
 // Seconds with no keyboard or mouse input before the come-back reminder.
 const AWAY_S = 120
-const WIDTH = 300
+const WIDTH = 340
 const HEIGHT = 520
 const EDGE_MARGIN = 16
 // The minimized notch ignores the mouse entirely so it never blocks tabs under it; it expands after a short rest on it.
@@ -40,6 +41,8 @@ let manualShown = false
 let expanded = false
 let capturing = false
 let notchHeight = 200
+// The height before the notch last shrank, while the pointer is still in the area it left (see heldOver).
+let heldHeight = 0
 let dwellSince = 0
 let awaySince = 0
 let graceUntil = 0
@@ -49,11 +52,12 @@ let polling = false
 let lastAttempt = 0
 let feedAt = 0
 let awayNotified = false
+let focusTimer
 let codexAt = 0
 let seenSessions = new Map()
 let sessionTimer
 let settings = DEFAULTS
-let state = { usage: null, plan: null, error: null, updatedAt: null, sessions: [], closed: [], agentUsage: {}, settings }
+let state = { usage: null, plan: null, error: null, updatedAt: null, sessions: [], closed: [], agentUsage: {}, settings, focus: null }
 
 // Serve out/ over loopback so Next's absolute /_next paths resolve; file:// would break them.
 // If the port is taken, fall back to any free one: otherwise launch hangs with no window and no tray.
@@ -174,7 +178,10 @@ function notifyDone(names) {
 
 // The notch widens with a come-back label until the next key press or mouse move; one reminder per idle stretch.
 function checkAway() {
-  const idle = powerMonitor.getSystemIdleTime() >= AWAY_S
+  // Turning the setting off while the label shows reads as "back", which clears it. No nagging during a break either,
+  // nor once a timer ends: its own notice and chime already call the user back.
+  const resting = !!state.focus && state.focus.phase !== 'focus'
+  const idle = settings.awayReminder && !resting && powerMonitor.getSystemIdleTime() >= AWAY_S
   if (idle === awayNotified) return
   awayNotified = idle
   if (idle) {
@@ -219,11 +226,12 @@ function expand() {
 function collapse() {
   expanded = false
   dwellSince = 0
+  heldHeight = 0
   setCapture(false)
   win.webContents.send('collapse')
 }
 
-const fullRect = (b) => ({ x: b.x, y: b.y, width: b.width, height: Math.min(notchHeight, b.height) })
+const fullRect = (b) => openRect(b, notchHeight)
 
 // No mouse hook: sample the pointer. The window only catches the mouse while the pointer is over the visible notch,
 // so the transparent rest of it never blocks anything. A short rest on the minimized pill expands it.
@@ -244,8 +252,10 @@ function watchHover() {
     return
   }
   const over = inRect(p, fullRect(b))
+  const held = heldOver(p, b, notchHeight, heldHeight)
+  if (!held) heldHeight = 0
   setCapture(over)
-  if (over) awaySince = 0
+  if (over || held) awaySince = 0
   else if (!awaySince) awaySince = now
   else if (now - awaySince >= LEAVE_MS && now >= graceUntil) collapse()
 }
@@ -268,8 +278,25 @@ function toggleShown() {
   }
 }
 
-// Closed sessions count too: with the notch hidden there would be nothing to click to bring them back.
-const liveCount = () => state.sessions.length + state.closed.length
+// Closed sessions and a focus timer count too: with the notch hidden there would be nothing to click or watch.
+const liveCount = () => state.sessions.length + state.closed.length + (state.focus ? 1 : 0)
+
+// The timer lives here, not in the page, so a reloaded renderer keeps counting. The page only draws it.
+function setFocus(focus) {
+  clearTimeout(focusTimer)
+  publish({ focus })
+  if (focus && focus.phase !== 'ended') focusTimer = setTimeout(checkFocus, Math.max(0, focus.endsAt - Date.now()) + 50)
+  if (focus) showNotch()
+  else if (settings.followSessions && liveCount() === 0 && !manualShown) hideNotch()
+}
+
+// Also run from the session poll, so a timer that ran out while the PC slept still ends.
+function checkFocus() {
+  const next = advance(state.focus, Date.now())
+  if (next === state.focus) return
+  win?.webContents.send('focus-end', next.from)
+  setFocus(next)
+}
 
 // Remembers Claude sessions that disappeared, so one whose terminal was closed by accident can be resumed from the notch.
 function updateClosed(sessions) {
@@ -294,6 +321,7 @@ function updateClosed(sessions) {
 // Local file reads only, so this polls far faster than the network usage call; only changes are pushed.
 function pollSessions() {
   checkAway()
+  checkFocus()
   pollFeed()
   pollCodexUsage()
   const sessions = sortSessions(readAllSessions(settings.agents))
@@ -465,18 +493,31 @@ ipcMain.handle('forget-session', (_e, id) => {
   forgetClosed(id)
   return { ok: true }
 })
+// start: a focus of `minutes` (an offered length only); break: 5 minutes off; stop: clear the timer.
+ipcMain.on('focus', (_e, msg) => {
+  const now = Date.now()
+  if (msg?.action === 'start') {
+    const focus = startFocus(msg.minutes, now)
+    if (focus) setFocus(focus)
+  } else if (msg?.action === 'break') setFocus(startBreak(state.focus, now))
+  else if (msg?.action === 'stop') setFocus(null)
+})
 ipcMain.on('settings', (_e, partial) => {
   if (partial && typeof partial === 'object') applySettings(partial)
 })
 // The page reports how tall the visible notch is, so only that area catches the mouse.
 ipcMain.on('notch-height', (_e, h) => {
-  if (Number.isFinite(h)) notchHeight = Math.max(40, Math.min(HEIGHT, Math.ceil(h)))
+  if (!Number.isFinite(h)) return
+  const next = Math.max(40, Math.min(HEIGHT, Math.ceil(h)))
+  if (expanded && next < notchHeight) heldHeight = Math.max(heldHeight, notchHeight)
+  notchHeight = next
 })
 
 app.on('will-quit', () => {
   clearTimeout(timer)
   clearInterval(sessionTimer)
   clearInterval(hoverTimer)
+  clearTimeout(focusTimer)
   globalShortcut.unregisterAll()
 })
 app.on('window-all-closed', () => app.quit())

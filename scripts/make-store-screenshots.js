@@ -56,13 +56,13 @@ async function main() {
   await caption('Usage limits and every running agent session, in one place.')
   await shot('02-usage-and-sessions')
 
-  await page.locator('.ring-slot-l').dblclick()
-  await caption('Double-click a ring for every limit and your plan.')
+  await page.locator('.ring-slot-l').click()
+  await caption('Click a ring for every limit and your plan.')
   await shot('03-details')
 
   await leave()
   await open()
-  await page.getByRole('button', { name: '⚙ Settings' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
   await caption('Choose where it sits, when it shows, and which agents to watch.')
   await shot('04-settings')
 

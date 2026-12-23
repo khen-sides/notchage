@@ -23,7 +23,7 @@ export default function Hero() {
       <div className='min-w-0'>
         <DemoStage variant='inline' />
         <p className='mt-3 text-sm text-muted'>
-          This is the real notch interface running here on sample data. Rest the pointer on the small pill at the top, then double-click a ring. On a touch screen, use <em>Open the notch</em>.
+          This is the real notch interface running here on sample data. Rest the pointer on the small pill at the top, then click a ring. On a touch screen, use <em>Open the notch</em>.
         </p>
       </div>
     </section>

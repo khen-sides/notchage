@@ -199,7 +199,7 @@ h3 {
 .demo-overlay {
   position: absolute;
   top: 0;
-  width: 300px;
+  width: 340px;
   pointer-events: none;
 }
 

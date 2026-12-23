@@ -13,13 +13,14 @@ Inspired by [Codenotch](https://github.com/vinzdg/codenotch) and [Notchy for Win
 | Feature | Details |
 |---|---|
 | **Two usage rings** | Left ring is the 5-hour session limit, right ring is the weekly limit. The number inside is percent used. |
-| **Logo + status** | The logo in the middle follows the agent the rings show: the Claude Code mascot for Claude (it marches and flaps while a session works), a cloud with a ">_" prompt for Codex (the underscore blinks while a session works). A count of busy sessions sits beside it. |
+| **Logo + status** | The logo in the middle follows the agent the rings show: the Claude Code mascot for Claude (it marches and flaps while a session works), a cloud with a ">_" prompt for Codex (the underscore blinks while a session works). A count of busy sessions sits beside it, or the time left while a focus timer runs. |
 | **Rest on it to expand** | The collapsed notch is a small 96 x 26 px pill, showing only the Claude logo, that never intercepts clicks, so browser tabs under it still work. Rest the pointer on it for about 0.35 seconds and it grows to the full notch with the rings, reset times and the list of running sessions. Move the pointer off and it collapses. |
-| **Double-click a ring** | Opens the full usage panel: plan, every limit with a bar and reset time, extra-usage credits, last updated time. Double-click again, or move the pointer away, to close. |
-| **Session list** | Every live session from the agents you watch (up to 5 shown, then "+N more"), working ones first, with "working" or "idle 5m". When more than one agent is running, each row gets a small agent tag. |
-| **Settings** | Click "Settings" at the bottom of the expanded notch. Display mode, position on the top edge, which agent the rings show, auto show/rest, sound, and which agents to watch. See [Settings](#settings). |
+| **Click a ring, or Usage** | Opens the full usage panel: plan, every limit with a bar and reset time, extra-usage credits, last checked time. Click Back, or move the pointer away, to close. |
+| **Session list** | Every live session from the agents you watch (up to 5 shown, then "and N more"), working ones first, with "working", "needs your OK" or "ready · 5m ago". When more than one agent is running, each row gets a small agent tag. |
+| **Focus timer** | Click **Focus timer** at the bottom of the expanded notch and pick 15, 25, 45 or 60 minutes. The pill shows the time left. When it ends you get a chime, a spoken reminder and a "Focus done" notice, with a button for a 5-minute break. The timer keeps the notch visible while it runs. |
+| **Settings** | Click "Settings" at the bottom of the expanded notch. How it shows, where on the screen, which agent the circles show, sounds, and which sessions to follow. See [Settings](#settings). |
 | **Other agents** | Codex and OpenCode sessions appear alongside Claude's. See [Other agents](#other-agents-codex-and-opencode). |
-| **Done alert** | When a session goes from working to idle you get a three-tone chime, a spoken "<session name> is done", and a green "done" label for about 6 seconds. In Settings, **When a session finishes** picks a female voice (default), a male voice, the chime only, or no sound. |
+| **Done alert** | When a session goes from working to idle you get a three-tone chime, a spoken "<session name> is done", and a green "done" label for about 6 seconds. The small pill widens to show the label, as it does for "needs you". In Settings, **When an AI finishes** picks a female voice (default), a male voice, the chime only, or no sound. |
 | **Auto show / rest** | The notch appears by itself when a session from any watched agent starts and rests (hides) when none are running. Can be turned off in Settings. |
 | **Hide with Ctrl+Alt+H** | Hides the notch. See [Showing and hiding](#showing-and-hiding). |
 
@@ -86,18 +87,20 @@ Which sessions count: every live session from the agents you watch (see [Setting
 
 ## Settings
 
-Rest the pointer on the notch so it expands, then click **⚙ Settings** at the bottom. Changes apply immediately and are saved to `settings.json` in the app's user-data folder (`%APPDATA%\notchage` when run from source, `%APPDATA%\Notchage` when installed).
+Rest the pointer on the notch so it expands, then click **Settings** at the bottom. Changes apply immediately and are saved to `settings.json` in the app's user-data folder (`%APPDATA%\notchage` when run from source, `%APPDATA%\Notchage` when installed).
 
 | Setting | Choices | What it does |
 |---|---|---|
-| **Display** | Minimized (default) | A small pill with just the logo. Rest the pointer on it and it grows to the full notch. |
-| | Always show | The full notch is always open. It only catches the mouse over the visible notch, never the transparent area around it. |
+| **How it shows** | Small pill (default) | A small pill with just the logo. Rest the pointer on it and it grows to the full notch. |
+| | Always open | The full notch is always open. It only catches the mouse over the visible notch, never the transparent area around it. |
 | | On hover | Invisible until you rest the pointer on its spot at the top edge, then it opens. Moving away hides it again. |
-| **Position on the top edge** | Left / Center / Right | Pins the notch to the left corner, the middle or the right corner of the primary monitor, with a 16 px margin at the sides. The hover spot moves with it. |
-| **Rings show usage for** | Claude / Codex | Which agent's 5-hour and weekly numbers the two rings display. |
-| **Follow my agent sessions** | on / off | On: the notch appears when an agent session starts and hides when none are running. Off: it stays visible until you press Ctrl+Alt+H. |
-| **Chime and spoken name** | on / off | The done alert sound. The green "done" label still shows when off. |
-| **Agents to watch** | Claude, Codex, OpenCode | Which agents' sessions are listed and counted. Turning one off also stops reading its files. |
+| **Where on the screen** | Left / Center / Right | Pins the notch to the left corner, the middle or the right corner of the primary monitor, with a 16 px margin at the sides. The hover spot moves with it. |
+| **The two circles show** | Claude limits / Codex limits | Which agent's 5-hour and weekly numbers the two rings display. |
+| **Show only while an AI is running** | on / off | On: the notch appears when an agent session starts and hides when none are running. Off: it stays visible until you press Ctrl+Alt+H. |
+| **When an AI finishes** | Female voice / Male voice / Chime / Silent | The done alert sound. The green "done" label still shows when silent. |
+| **Remind me when I step away** | on (default) / off | After you step away from the computer, the notch widens with a "Come back to your laptop" label and a chime. Off: no reminder. It stays quiet during a focus break. |
+| **Keep closed sessions to reopen** | on (default) / off | Remembers Claude sessions whose terminal was closed, so one click reopens them. |
+| **AI apps to watch** | Claude, Codex, OpenCode | Which agents' sessions are listed and counted. Turning one off also stops reading its files. |
 
 Settings that are missing or invalid in the file fall back to the defaults, so you can delete `settings.json` to reset everything.
 
@@ -233,7 +236,7 @@ npm run build      # the browser tests run against the exported site in out/
 npm run test:e2e   # Playwright, Chromium (17 tests)
 ```
 
-The end-to-end tests drive the landing page and the demo in a real browser: the pill opens only after a rest and not on a quick pass, clicks reach the tab under the minimized pill, a session starts and finishes with the busy count and the done label, double-click opens the details, settings move the notch and swap the logo, turning an agent off hides its sessions, the Ctrl+K palette works, there is no sideways scroll at 320, 375, 414 and 768 px, and `/notch` is transparent. The Electron window itself, sounds and the real file readers on a live machine are not covered by automated tests.
+The end-to-end tests drive the landing page and the demo in a real browser: the pill opens only after a rest and not on a quick pass, clicks reach the tab under the minimized pill, a session starts and finishes with the busy count and the done label, clicking a ring opens the details, the focus timer starts and stops, settings move the notch and swap the logo, turning an agent off hides its sessions, the Ctrl+K palette works, there is no sideways scroll at 320, 375, 414 and 768 px, and `/notch` is transparent. The Electron window itself, sounds and the real file readers on a live machine are not covered by automated tests.
 
 ---
 
@@ -286,7 +289,7 @@ notchage/
 │   │   └── _demo/          # mockNotch.ts (the stand-in bridge), DemoStage.tsx, StaticNotch.tsx
 │   ├── notch-ui.css        # notch shape, clip-path animation, logo animations (shared by both)
 │   ├── types.ts            # shared types and the window.notch bridge
-│   ├── format.ts           # reset-time and "idle 5m" formatting
+│   ├── format.ts           # reset-time and "5m ago" formatting
 │   └── useNotch.ts         # state, chime, voice, expand/collapse and view state
 ├── components/
 │   ├── NotchView.tsx       # the notch, pure and prop-driven (app, demo and stills all use it)
@@ -297,9 +300,13 @@ notchage/
 │   ├── CodexLogo.tsx       # cloud with a ">_" prompt (drawn by eye)
 │   ├── StatusIndicator.tsx # logo, busy count, error "!", green done label
 │   ├── UsageDetails.tsx    # 5-hour and weekly reset times
-│   ├── UsagePanel.tsx      # full usage panel (double-click)
+│   ├── UsagePanel.tsx      # full usage panel (click a ring or Usage)
 │   ├── SessionList.tsx     # session rows with agent tags
-│   └── SettingsPanel.tsx   # the settings screen
+│   ├── SettingsPanel.tsx   # the settings screen
+│   ├── FocusPanel.tsx      # pick a focus length
+│   ├── FocusBar.tsx        # running timer, break and "focus done" actions
+│   ├── PanelHeader.tsx     # title and Back for the inner screens
+│   └── Icons.tsx           # small stroke icons
 ├── e2e/                    # Playwright: notch.spec.ts (checks), record-demo.spec.ts (the recording)
 ├── scripts/                # serve-out.js, finish-demo.js, copy-installer.js, notch-statusline-tap.js
 ├── public/                 # demo.webm, demo.mp4, demo-poster.png (npm run demo), downloads/ (npm run release)
@@ -313,6 +320,7 @@ notchage/
     ├── sessions.js         # reads ~/.claude/sessions (Claude)
     ├── agents.js           # combines every agent's sessions, display names
     ├── settings.js         # defaults, validation, load/save of settings.json
+    ├── focus.js            # focus timer rules: lengths, break, when it ends
     ├── providers/          # codex.js and opencode.js readers (+ tests)
     ├── hover.js            # collapsed-pill geometry for the pointer check
     └── *.test.js

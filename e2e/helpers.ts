@@ -7,7 +7,7 @@ export const NOTCH = '.notch'
 export async function pillPoint(page: Page) {
   const box = await page.getByTestId('overlay').boundingBox()
   if (!box) throw new Error('the notch overlay is not on the page')
-  const k = box.width / 300 // the overlay is drawn larger in the recording
+  const k = box.width / 340 // the overlay is drawn larger in the recording
   return { x: box.x + box.width / 2, y: box.y + 13 * k }
 }
 

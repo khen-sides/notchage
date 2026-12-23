@@ -11,6 +11,7 @@ export const DEMO_SETTINGS: Settings = {
   followSessions: true,
   alert: 'off',
   rememberClosed: true,
+  awayReminder: true,
   ringAgent: 'claude',
   agents: { claude: true, codex: true, opencode: true },
 }
@@ -77,6 +78,7 @@ export function createMockNotch(): MockNotch {
   const doneListeners = new Set<(names: string[]) => void>()
   const expandListeners = new Set<() => void>()
   const collapseListeners = new Set<() => void>()
+  let focusTimer: ReturnType<typeof setTimeout> | undefined
 
   // A disabled agent's sessions are hidden, as in the real app.
   const view = (): NotchState => ({ ...state, sessions: state.sessions.filter((s) => state.settings.agents[s.agent]) })
@@ -100,6 +102,23 @@ export function createMockNotch(): MockNotch {
     onBack: () => () => {},
     onExpand: (cb) => subscribe(expandListeners, cb),
     onCollapse: (cb) => subscribe(collapseListeners, cb),
+    onFocusEnd: () => () => {},
+    // Same rules as electron/focus.js, without the end alert: a visitor's timer just runs out quietly.
+    focus: (action, minutes) => {
+      clearTimeout(focusTimer)
+      const now = Date.now()
+      const chosen = minutes ?? state.focus?.minutes ?? 25
+      const next =
+        action === 'start' ? { phase: 'focus' as const, minutes: chosen, endsAt: now + chosen * 60_000 } : action === 'break' ? { phase: 'break' as const, minutes: chosen, endsAt: now + 5 * 60_000 } : null
+      state = { ...state, focus: next }
+      publish()
+      if (next) {
+        focusTimer = setTimeout(() => {
+          state = { ...state, focus: { phase: 'ended', from: next.phase === 'focus' ? 'focus' : 'break', minutes: next.minutes, endsAt: next.endsAt } }
+          publish()
+        }, next.endsAt - now)
+      }
+    },
     setSettings: (change: SettingsChange) => {
       const prev = state.settings
       state = { ...state, settings: { ...prev, ...change, agents: { ...prev.agents, ...change.agents } } }

@@ -78,7 +78,7 @@ Notchage is a small tray app: a notch window at the top of the screen plus a sys
 
 On first launch the notch opens for about 8 seconds, then rests because no AI agent session is running. To see it work without any agent installed:
 1. Press Ctrl+Alt+T. This fires a test alert: a chime, a spoken session name and a green "done" label. (Ctrl+Alt+H shows or hides the notch.)
-2. Rest the pointer on the top-center edge of the screen to open the notch. Double-click a ring for usage details. Click "Settings" to change where it sits and when it shows.
+2. Rest the pointer on the top-center edge of the screen to open the notch. Click a ring for usage details. Click "Settings" to change where it sits and when it shows.
 3. Right-click the tray icon, then Quit, to close it.
 
 With Claude Code, Codex or OpenCode installed and a session running, the notch appears by itself and lists the sessions. It only reads local files. The only network request is optional: one HTTPS call to api.anthropic.com for the user's own Claude usage numbers, made only when Claude Code is signed in. The privacy policy is linked in the listing.

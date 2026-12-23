@@ -23,3 +23,9 @@ test('the alert choice is kept, and an old sound-off setting becomes alert off',
   assert.strictEqual(normalize({ sound: false }).alert, 'off')
   assert.strictEqual(normalize({ sound: true }).alert, 'female')
 })
+
+test('the come-back reminder is on by default and can be turned off', () => {
+  assert.strictEqual(normalize({}).awayReminder, true)
+  assert.strictEqual(normalize({ awayReminder: false }).awayReminder, false)
+  assert.strictEqual(normalize({ awayReminder: 'no' }).awayReminder, true)
+})

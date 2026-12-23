@@ -6,6 +6,7 @@ const DEFAULTS = {
   followSessions: true,
   alert: 'female',
   rememberClosed: true,
+  awayReminder: true,
   ringAgent: 'claude',
   agents: { claude: true, codex: true, opencode: true },
 }
@@ -24,7 +25,7 @@ function normalize(raw) {
   for (const key of Object.keys(CHOICES)) out[key] = CHOICES[key].includes(r[key]) ? r[key] : DEFAULTS[key]
   // Settings saved before the alert choice existed only had an on/off `sound`.
   if (!CHOICES.alert.includes(r.alert) && r.sound === false) out.alert = 'off'
-  for (const key of ['followSessions', 'rememberClosed']) out[key] = typeof r[key] === 'boolean' ? r[key] : DEFAULTS[key]
+  for (const key of ['followSessions', 'rememberClosed', 'awayReminder']) out[key] = typeof r[key] === 'boolean' ? r[key] : DEFAULTS[key]
   for (const id of Object.keys(DEFAULTS.agents)) {
     out.agents[id] = typeof r.agents?.[id] === 'boolean' ? r.agents[id] : DEFAULTS.agents[id]
   }

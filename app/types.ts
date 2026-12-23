@@ -74,11 +74,24 @@ export interface Settings {
   // What plays when a session finishes: a spoken name in a female or male voice, just a chime, or nothing.
   alert: 'female' | 'male' | 'chime' | 'off'
   rememberClosed: boolean
+  // Widen the notch with a come-back label after you step away from the computer.
+  awayReminder: boolean
   ringAgent: 'claude' | 'codex'
   agents: Record<AgentId, boolean>
 }
 
 export type SettingsChange = Partial<Omit<Settings, 'agents'>> & { agents?: Partial<Settings['agents']> }
+
+// The focus timer, owned by the main process. `minutes` is the chosen focus length; 'ended' waits for the user,
+// and `from` says whether a focus or a break just ran out.
+export interface FocusTimer {
+  phase: 'focus' | 'break' | 'ended'
+  minutes: number
+  endsAt: number
+  from?: 'focus' | 'break'
+}
+
+export type FocusAction = 'start' | 'break' | 'stop'
 
 export interface NotchState {
   usage: UsageData | null
@@ -89,6 +102,7 @@ export interface NotchState {
   closed: ClosedSession[]
   agentUsage: Partial<Record<AgentId, AgentUsage>>
   settings: Settings
+  focus?: FocusTimer | null
 }
 
 declare global {
@@ -102,9 +116,11 @@ declare global {
       onBack: (cb: () => void) => () => void
       onExpand: (cb: () => void) => () => void
       onCollapse: (cb: () => void) => () => void
+      onFocusEnd: (cb: (from: 'focus' | 'break') => void) => () => void
       resumeSession: (id: string) => Promise<ResumeResult>
       forgetSession: (id: string) => Promise<{ ok: boolean }>
       setSettings: (change: SettingsChange) => void
+      focus: (action: FocusAction, minutes?: number) => void
       reportHeight: (height: number) => void
     }
   }

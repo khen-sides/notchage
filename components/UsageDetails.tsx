@@ -1,5 +1,5 @@
 import { formatReset } from '@/app/format'
-import type { NotchState } from '@/app/types'
+import type { NotchState, UsageWindow } from '@/app/types'
 
 interface Props {
   usage: NotchState['usage']
@@ -7,18 +7,32 @@ interface Props {
   now: number
 }
 
+interface ResetProps {
+  name: string
+  window: UsageWindow | null | undefined
+  now: number
+  align: string
+}
+
+function Reset({ name, window: w, now, align }: ResetProps) {
+  return (
+    <p className={align}>
+      <span className='font-semibold text-stone-300'>{name}</span>
+      <span className='block'>{w ? formatReset(w.resetsAt, now) : 'No data yet'}</span>
+    </p>
+  )
+}
+
+// The circles already show how much is used. This line says which circle is which and when each frees up;
+// each half sits under its own circle.
 export default function UsageDetails({ usage, error, now }: Props) {
   return (
-    <div className='grid grid-cols-2 gap-3 pb-3 pt-2 text-[11px] leading-tight'>
-      <div>
-        <p className='font-semibold'>5-hour</p>
-        <p className='text-white/60'>{usage?.session ? formatReset(usage.session.resetsAt, now) : 'no data'}</p>
+    <div className='pt-1 text-[11px] leading-snug text-stone-400'>
+      <div className='flex justify-between gap-3'>
+        <Reset name='5-hour limit' window={usage?.session} now={now} align='text-left' />
+        <Reset name='Weekly limit' window={usage?.weekly} now={now} align='text-right' />
       </div>
-      <div className='text-right'>
-        <p className='font-semibold'>Weekly</p>
-        <p className='text-white/60'>{usage?.weekly ? formatReset(usage.weekly.resetsAt, now) : 'no data'}</p>
-      </div>
-      {error && <p className='col-span-2 text-center text-amber-400'>{error}</p>}
+      {error && <p className='mt-2 text-center text-amber-400'>{error}</p>}
     </div>
   )
 }

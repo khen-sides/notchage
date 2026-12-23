@@ -20,7 +20,7 @@ function readToken(file = CREDENTIALS) {
     throw noLogin()
   }
   if (!o?.accessToken) throw noLogin()
-  if (o.expiresAt && o.expiresAt < Date.now()) throw new Error('Login expired. Open Claude Code to refresh it.')
+  if (o.expiresAt && o.expiresAt < Date.now()) throw new Error('Your Claude sign-in expired. Open Claude Code once to refresh it.')
   return o.accessToken
 }
 
@@ -103,12 +103,12 @@ async function fetchUsage(token) {
   })
   if (res.status === 429) {
     const retry = Number(res.headers.get('retry-after')) || 0
-    const err = new Error('Rate limited by the usage endpoint.')
+    const err = new Error('Claude is not answering usage checks right now. Trying again soon.')
     // The endpoint often answers 429 with Retry-After 0, so a floor stops the app hammering a limit that is still active.
     err.retryAfterMs = Math.max(retry * 1000, 5 * 60000)
     throw err
   }
-  if (!res.ok) throw new Error(`Usage endpoint returned ${res.status}.`)
+  if (!res.ok) throw new Error(`Could not check usage (error ${res.status}). Trying again soon.`)
   return normalize(await res.json())
 }
 

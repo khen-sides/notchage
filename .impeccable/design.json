@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T02:03:33+00:00",
+  "title": "Design System: Notchage",
+  "extensions": {
+    "colorMeta": {
+      "terracotta": {
+        "role": "primary",
+        "displayName": "Mascot Terracotta",
+        "canonical": "#d97757",
+        "tonalRamp": [
+          "oklch(15.0% 0.053 38.8)",
+          "oklch(26.4% 0.078 38.8)",
+          "oklch(37.9% 0.101 38.8)",
+          "oklch(49.3% 0.121 38.8)",
+          "oklch(60.7% 0.121 38.8)",
+          "oklch(72.1% 0.101 38.8)",
+          "oklch(83.6% 0.078 38.8)",
+          "oklch(95.0% 0.053 38.8)"
+        ]
+      },
+      "warm-black": {
+        "role": "neutral",
+        "displayName": "Warm Black",
+        "canonical": "#13110f",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 67.5)",
+          "oklch(26.4% 0.003 67.5)",
+          "oklch(37.9% 0.004 67.5)",
+          "oklch(49.3% 0.005 67.5)",
+          "oklch(60.7% 0.005 67.5)",
+          "oklch(72.1% 0.004 67.5)",
+          "oklch(83.6% 0.003 67.5)",
+          "oklch(95.0% 0.002 67.5)"
+        ]
+      },
+      "raised-warm": {
+        "role": "neutral",
+        "displayName": "Raised Warm",
+        "canonical": "#1f1b19",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 48.4)",
+          "oklch(26.4% 0.004 48.4)",
+          "oklch(37.9% 0.006 48.4)",
+          "oklch(49.3% 0.007 48.4)",
+          "oklch(60.7% 0.007 48.4)",
+          "oklch(72.1% 0.006 48.4)",
+          "oklch(83.6% 0.004 48.4)",
+          "oklch(95.0% 0.003 48.4)"
+        ]
+      },
+      "mascot-tile": {
+        "role": "tertiary",
+        "displayName": "Clay Tile",
+        "canonical": "#2b1d17",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 44.2)",
+          "oklch(26.4% 0.015 44.2)",
+          "oklch(37.9% 0.019 44.2)",
+          "oklch(49.3% 0.023 44.2)",
+          "oklch(60.7% 0.023 44.2)",
+          "oklch(72.1% 0.019 44.2)",
+          "oklch(83.6% 0.015 44.2)",
+          "oklch(95.0% 0.010 44.2)"
+        ]
+      },
+      "tile-amber": {
+        "role": "tertiary",
+        "displayName": "Ember Amber Tile",
+        "canonical": "#3a2814",
+        "tonalRamp": [
+          "oklch(15.0% 0.017 67.9)",
+          "oklch(26.4% 0.025 67.9)",
+          "oklch(37.9% 0.032 67.9)",
+          "oklch(49.3% 0.039 67.9)",
+          "oklch(60.7% 0.039 67.9)",
+          "oklch(72.1% 0.032 67.9)",
+          "oklch(83.6% 0.025 67.9)",
+          "oklch(95.0% 0.017 67.9)"
+        ]
+      },
+      "tile-green": {
+        "role": "tertiary",
+        "displayName": "Moss Tile",
+        "canonical": "#1d2a1c",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 142.9)",
+          "oklch(26.4% 0.019 142.9)",
+          "oklch(37.9% 0.024 142.9)",
+          "oklch(49.3% 0.029 142.9)",
+          "oklch(60.7% 0.029 142.9)",
+          "oklch(72.1% 0.024 142.9)",
+          "oklch(83.6% 0.019 142.9)",
+          "oklch(95.0% 0.013 142.9)"
+        ]
+      },
+      "tile-sky": {
+        "role": "tertiary",
+        "displayName": "Night Sky Tile",
+        "canonical": "#1c2830",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 237.9)",
+          "oklch(26.4% 0.013 237.9)",
+          "oklch(37.9% 0.017 237.9)",
+          "oklch(49.3% 0.021 237.9)",
+          "oklch(60.7% 0.021 237.9)",
+          "oklch(72.1% 0.017 237.9)",
+          "oklch(83.6% 0.013 237.9)",
+          "oklch(95.0% 0.009 237.9)"
+        ]
+      },
+      "warm-white": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "canonical": "oklch(97% 0.001 106.424)",
+        "tonalRamp": [
+          "oklch(26.8% 0.007 34.298)",
+          "oklch(37.4% 0.01 67.558)",
+          "oklch(44.4% 0.011 73.639)",
+          "oklch(55.3% 0.013 58.071)",
+          "oklch(70.9% 0.01 56.259)",
+          "oklch(86.9% 0.005 56.366)",
+          "oklch(92.3% 0.003 48.717)",
+          "oklch(97% 0.001 106.424)"
+        ]
+      },
+      "label-grey": {
+        "role": "neutral",
+        "displayName": "Label Grey",
+        "canonical": "oklch(86.9% 0.005 56.366)",
+        "tonalRamp": [
+          "oklch(26.8% 0.007 34.298)",
+          "oklch(37.4% 0.01 67.558)",
+          "oklch(44.4% 0.011 73.639)",
+          "oklch(55.3% 0.013 58.071)",
+          "oklch(70.9% 0.01 56.259)",
+          "oklch(86.9% 0.005 56.366)",
+          "oklch(92.3% 0.003 48.717)",
+          "oklch(97% 0.001 106.424)"
+        ]
+      },
+      "muted-grey": {
+        "role": "neutral",
+        "displayName": "Muted Grey",
+        "canonical": "oklch(70.9% 0.01 56.259)",
+        "tonalRamp": [
+          "oklch(26.8% 0.007 34.298)",
+          "oklch(37.4% 0.01 67.558)",
+          "oklch(44.4% 0.011 73.639)",
+          "oklch(55.3% 0.013 58.071)",
+          "oklch(70.9% 0.01 56.259)",
+          "oklch(86.9% 0.005 56.366)",
+          "oklch(92.3% 0.003 48.717)",
+          "oklch(97% 0.001 106.424)"
+        ]
+      },
+      "hollow-grey": {
+        "role": "neutral",
+        "displayName": "Hollow Grey",
+        "canonical": "oklch(55.3% 0.013 58.071)",
+        "tonalRamp": [
+          "oklch(26.8% 0.007 34.298)",
+          "oklch(37.4% 0.01 67.558)",
+          "oklch(44.4% 0.011 73.639)",
+          "oklch(55.3% 0.013 58.071)",
+          "oklch(70.9% 0.01 56.259)",
+          "oklch(86.9% 0.005 56.366)",
+          "oklch(92.3% 0.003 48.717)",
+          "oklch(97% 0.001 106.424)"
+        ]
+      },
+      "idle-grey": {
+        "role": "neutral",
+        "displayName": "Idle Grey",
+        "canonical": "oklch(44.4% 0.011 73.639)",
+        "tonalRamp": [
+          "oklch(26.8% 0.007 34.298)",
+          "oklch(37.4% 0.01 67.558)",
+          "oklch(44.4% 0.011 73.639)",
+          "oklch(55.3% 0.013 58.071)",
+          "oklch(70.9% 0.01 56.259)",
+          "oklch(86.9% 0.005 56.366)",
+          "oklch(92.3% 0.003 48.717)",
+          "oklch(97% 0.001 106.424)"
+        ]
+      },
+      "needs-you-amber": {
+        "role": "secondary",
+        "displayName": "Needs-You Amber",
+        "canonical": "oklch(82.8% 0.189 84.429)",
+        "tonalRamp": [
+          "oklch(15.0% 0.076 84.4)",
+          "oklch(26.4% 0.113 84.4)",
+          "oklch(37.9% 0.146 84.4)",
+          "oklch(49.3% 0.175 84.4)",
+          "oklch(60.7% 0.175 84.4)",
+          "oklch(72.1% 0.146 84.4)",
+          "oklch(83.6% 0.113 84.4)",
+          "oklch(95.0% 0.076 84.4)"
+        ]
+      },
+      "done-green": {
+        "role": "secondary",
+        "displayName": "Done Green",
+        "canonical": "oklch(79.2% 0.209 151.711)",
+        "tonalRamp": [
+          "oklch(15.0% 0.084 151.7)",
+          "oklch(26.4% 0.125 151.7)",
+          "oklch(37.9% 0.161 151.7)",
+          "oklch(49.3% 0.194 151.7)",
+          "oklch(60.7% 0.194 151.7)",
+          "oklch(72.1% 0.161 151.7)",
+          "oklch(83.6% 0.125 151.7)",
+          "oklch(95.0% 0.084 151.7)"
+        ]
+      },
+      "done-green-hover": {
+        "role": "secondary",
+        "displayName": "Done Green Hover",
+        "canonical": "oklch(87.1% 0.15 154.449)",
+        "tonalRamp": [
+          "oklch(15.0% 0.060 154.4)",
+          "oklch(26.4% 0.090 154.4)",
+          "oklch(37.9% 0.115 154.4)",
+          "oklch(49.3% 0.139 154.4)",
+          "oklch(60.7% 0.139 154.4)",
+          "oklch(72.1% 0.115 154.4)",
+          "oklch(83.6% 0.090 154.4)",
+          "oklch(95.0% 0.060 154.4)"
+        ]
+      },
+      "away-sky": {
+        "role": "secondary",
+        "displayName": "Away Sky",
+        "canonical": "oklch(82.8% 0.111 230.318)",
+        "tonalRamp": [
+          "oklch(15.0% 0.045 230.3)",
+          "oklch(26.4% 0.066 230.3)",
+          "oklch(37.9% 0.085 230.3)",
+          "oklch(49.3% 0.103 230.3)",
+          "oklch(60.7% 0.103 230.3)",
+          "oklch(72.1% 0.085 230.3)",
+          "oklch(83.6% 0.066 230.3)",
+          "oklch(95.0% 0.045 230.3)"
+        ]
+      },
+      "away-sky-hover": {
+        "role": "secondary",
+        "displayName": "Away Sky Hover",
+        "canonical": "oklch(90.1% 0.058 230.902)",
+        "tonalRamp": [
+          "oklch(15.0% 0.023 230.9)",
+          "oklch(26.4% 0.035 230.9)",
+          "oklch(37.9% 0.045 230.9)",
+          "oklch(49.3% 0.054 230.9)",
+          "oklch(60.7% 0.054 230.9)",
+          "oklch(72.1% 0.045 230.9)",
+          "oklch(83.6% 0.035 230.9)",
+          "oklch(95.0% 0.023 230.9)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The buddy sentence only, in the Display cut. One per view."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel names at the top of Usage, Focus timer and Settings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Session names in the list."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Sub-lines, panel copy, footer links, settings controls, focus bar."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Pill notices, limit names under the rings, session state labels."
+      },
+      "bubble": {
+        "displayName": "Bubble",
+        "purpose": "The speech bubble word."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "notch-open",
+        "value": "springs via CSS linear(): swell 784ms --spring-bouncy, open 606ms --spring-smooth, close 422ms --spring-close, height morph 529ms --spring-settle, content 514ms --spring-content",
+        "purpose": "Pill to panel and back; rings slide 36px to the corners with the same timing."
+      },
+      {
+        "name": "bubble-pop",
+        "value": "320ms cubic-bezier(0.16, 1, 0.3, 1), from scale(0.4) opacity 0, origin bottom-left",
+        "purpose": "A new speech bubble word pops in so a change of state is noticed."
+      },
+      {
+        "name": "idle-bob",
+        "value": "3.4s ease-in-out infinite, translateY(-1px) at 50%",
+        "purpose": "The mascot breathes at rest (5s when asleep)."
+      },
+      {
+        "name": "blink",
+        "value": "4.6s ease-in-out infinite, scaleY(0.1) at 94%",
+        "purpose": "Idle eye blink."
+      },
+      {
+        "name": "working-march",
+        "value": "legs 0.25s alternate, arms rotate 28deg 0.5s alternate",
+        "purpose": "An AI is working."
+      },
+      {
+        "name": "wave",
+        "value": "right arm rotate -10deg to -70deg, 0.45s ease-in-out alternate",
+        "purpose": "Needs you, away, break over."
+      },
+      {
+        "name": "cheer-hop",
+        "value": "0.9s cubic-bezier(0.3, 0, 0.3, 1), translateY(-5px) at 40%, arms raised 40deg",
+        "purpose": "Done, focus done."
+      },
+      {
+        "name": "dot-pulse",
+        "value": "1.4s ease-in-out infinite, opacity 0.35 at 50%",
+        "purpose": "Working and needs-you session dots, urgent pill notices."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce removes every transition and animation above",
+        "purpose": "All mascot, bubble, dot and notch motion stops."
+      }
+    ],
+    "breakpoints": [],
+    "geometry": {
+      "window": "340 x 520 px (max height 520px)",
+      "pill": "96 x 26 px, bottom radius 13px",
+      "pillWide": "268 x 30 px for notices",
+      "notchRadius": "0 0 22px 22px"
+    }
+  },
+  "components": [
+    {
+      "name": "Buddy Stage",
+      "kind": "custom",
+      "refersTo": "buddy-tile",
+      "description": "The state-tinted mascot tile with its speech bubble, a Display sentence and one sub-line. Shown here in the needs-you state, waving.",
+      "html": "<div class=\"ds-buddy\"><div class=\"ds-buddy-tile\"><svg class=\"ds-mascot\" width=\"54\" height=\"34\" viewBox=\"0 0 16 10\" fill=\"#D97757\" aria-hidden=\"true\"><path d=\"M2 0h12v8H2z\"/><path class=\"ds-arm-l\" d=\"M0 4h2v2H0z\"/><path class=\"ds-arm-r\" d=\"M14 4h2v2h-2z\"/><path fill=\"black\" d=\"M4 2h1v2H4z\"/><path fill=\"black\" d=\"M11 2h1v2h-1z\"/><path d=\"M3 8h1v2H3z\"/><path d=\"M5 8h1v2H5z\"/><path d=\"M10 8h1v2h-1z\"/><path d=\"M12 8h1v2h-1z\"/></svg><span class=\"ds-bubble\">psst!</span></div><div><p class=\"ds-buddy-text\">mobile-app-3 needs your OK</p><p class=\"ds-buddy-sub\">Answer it in its terminal.</p></div></div>",
+      "css": ".ds-buddy { display: flex; align-items: center; gap: 14px; padding: 12px; background: #13110f; width: 300px; } .ds-buddy-tile { position: relative; display: grid; place-items: center; width: 80px; height: 80px; flex-shrink: 0; border-radius: 22px; background: #3a2814; } .ds-mascot { overflow: visible; } .ds-arm-r { transform-box: fill-box; transform-origin: 0% 50%; animation: ds-wave 0.45s ease-in-out infinite alternate; } .ds-bubble { position: absolute; right: -10px; top: -8px; background: oklch(97% 0.001 106.424); color: #000; border-radius: 9px 9px 9px 3px; padding: 2px 6px; font: 700 10px/1.25 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; transform-origin: 0% 100%; animation: ds-pop 320ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-buddy-text { margin: 0; color: oklch(97% 0.001 106.424); font: 600 19px/1.15 \"Segoe UI Variable Display\", \"Segoe UI\", system-ui, sans-serif; letter-spacing: -0.01em; } .ds-buddy-sub { margin: 4px 0 0; color: oklch(70.9% 0.01 56.259); font: 400 11.5px/1.375 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; } @keyframes ds-wave { from { transform: rotate(-10deg); } to { transform: rotate(-70deg); } } @keyframes ds-pop { from { transform: scale(0.4); opacity: 0; } } @media (prefers-reduced-motion: reduce) { .ds-arm-r, .ds-bubble { animation: none; } }"
+    },
+    {
+      "name": "Usage Ring",
+      "kind": "custom",
+      "description": "A 30px terracotta ring at a header corner with its percentage in the middle; amber at 80% or more.",
+      "html": "<div class=\"ds-rings\"><svg width=\"30\" height=\"30\" viewBox=\"0 0 30 30\" aria-hidden=\"true\"><circle cx=\"15\" cy=\"15\" r=\"13.25\" fill=\"none\" stroke=\"#ffffff1f\" stroke-width=\"3.5\"/><circle cx=\"15\" cy=\"15\" r=\"13.25\" fill=\"none\" stroke=\"#d97757\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-dasharray=\"21.6 83.3\" transform=\"rotate(-90 15 15)\"/><text x=\"50%\" y=\"50%\" text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"9\" font-weight=\"600\" fill=\"white\">26</text></svg><svg width=\"30\" height=\"30\" viewBox=\"0 0 30 30\" aria-hidden=\"true\"><circle cx=\"15\" cy=\"15\" r=\"13.25\" fill=\"none\" stroke=\"#ffffff1f\" stroke-width=\"3.5\"/><circle cx=\"15\" cy=\"15\" r=\"13.25\" fill=\"none\" stroke=\"oklch(82.8% 0.189 84.429)\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-dasharray=\"70.8 83.3\" transform=\"rotate(-90 15 15)\"/><text x=\"50%\" y=\"50%\" text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"9\" font-weight=\"600\" fill=\"white\">85</text></svg></div>",
+      "css": ".ds-rings { display: flex; gap: 16px; padding: 12px; background: #13110f; font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segment-selected",
+      "description": "A raised full-pill track; the selected segment is a white/15 fill, never a light chip.",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Where on the screen\"><button type=\"button\" class=\"ds-seg-btn\">Left</button><button type=\"button\" class=\"ds-seg-btn\" aria-pressed=\"true\">Center</button><button type=\"button\" class=\"ds-seg-btn\">Right</button></div>",
+      "css": ".ds-seg { display: flex; gap: 4px; width: 300px; padding: 4px; border-radius: 9999px; background: #1f1b19; } .ds-seg-btn { flex: 1; border: 0; border-radius: 9999px; padding: 6px 4px; background: transparent; color: oklch(86.9% 0.005 56.366); font: 400 11.5px/1.25 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; cursor: pointer; } .ds-seg-btn:hover { background: rgb(255 255 255 / 0.07); } .ds-seg-btn[aria-pressed=\"true\"] { background: rgb(255 255 255 / 0.15); color: oklch(97% 0.001 106.424); font-weight: 600; }"
+    },
+    {
+      "name": "Toggle",
+      "kind": "input",
+      "refersTo": "toggle-on",
+      "description": "A 36x20 pill switch: white/15 off, terracotta on, warm-white knob. The whole row is the hit target.",
+      "html": "<button type=\"button\" role=\"switch\" aria-checked=\"true\" class=\"ds-toggle-row\"><span>Remind me when I step away</span><span class=\"ds-toggle\"><span class=\"ds-knob\"></span></span></button>",
+      "css": ".ds-toggle-row { display: flex; width: 300px; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 0; border: 0; background: transparent; color: oklch(97% 0.001 106.424); font: 400 11.5px/1.25 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; text-align: left; cursor: pointer; } .ds-toggle { display: flex; align-items: center; width: 36px; height: 20px; flex-shrink: 0; padding: 0 2px; box-sizing: border-box; border-radius: 9999px; background: rgb(255 255 255 / 0.15); transition: background-color 150ms; } .ds-knob { width: 16px; height: 16px; border-radius: 9999px; background: oklch(97% 0.001 106.424); transition: transform 150ms; } .ds-toggle-row[aria-checked=\"true\"] .ds-toggle { background: #d97757; } .ds-toggle-row[aria-checked=\"true\"] .ds-knob { transform: translateX(16px); }"
+    },
+    {
+      "name": "Settings Tabs",
+      "kind": "nav",
+      "description": "Three text tabs; the active one is warm white semibold with a 2px terracotta underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-tab\">Look</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Sounds</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Sessions</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 16px; padding: 12px; background: #13110f; } .ds-tab { border: 0; border-bottom: 2px solid transparent; padding: 0 0 4px; background: transparent; color: oklch(70.9% 0.01 56.259); font: 400 12px/1.25 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; cursor: pointer; } .ds-tab:hover { color: oklch(97% 0.001 106.424); } .ds-tab[aria-selected=\"true\"] { border-bottom-color: #d97757; color: oklch(97% 0.001 106.424); font-weight: 600; }"
+    },
+    {
+      "name": "State Action Tile",
+      "kind": "button",
+      "refersTo": "state-action-done",
+      "description": "After a focus session: a solid done-green action beside a quiet white/8 action, on a 10% green wash.",
+      "html": "<div class=\"ds-action-tile\"><button type=\"button\" class=\"ds-btn ds-btn-done\">Take a 5 min break</button><button type=\"button\" class=\"ds-btn ds-btn-quiet\">I&apos;m done</button></div>",
+      "css": ".ds-action-tile { display: flex; gap: 6px; width: 284px; padding: 8px; border-radius: 16px; background: oklch(79.2% 0.209 151.711 / 0.1); } .ds-btn { border: 0; border-radius: 9999px; padding: 6px 12px; font: 600 11.5px/1.25 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; cursor: pointer; } .ds-btn-done { background: oklch(79.2% 0.209 151.711); color: #000; } .ds-btn-done:hover { background: oklch(87.1% 0.15 154.449); } .ds-btn-quiet { background: rgb(255 255 255 / 0.08); color: oklch(97% 0.001 106.424); } .ds-btn-quiet:hover { background: rgb(255 255 255 / 0.15); }"
+    },
+    {
+      "name": "Footer Link",
+      "kind": "button",
+      "refersTo": "footer-link",
+      "description": "Icon plus label, muted grey with no fill; white/7 fill and warm white on hover.",
+      "html": "<button type=\"button\" class=\"ds-link\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 13V9M8 13V3M13 13V6.5\"/></svg>Usage</button>",
+      "css": ".ds-link { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 9999px; padding: 6px 10px; background: transparent; color: oklch(70.9% 0.01 56.259); font: 400 11.5px/1.25 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; cursor: pointer; } .ds-link:hover { background: rgb(255 255 255 / 0.07); color: oklch(97% 0.001 106.424); }"
+    },
+    {
+      "name": "Focus Bar",
+      "kind": "card",
+      "refersTo": "raised-tile",
+      "description": "The running focus timer: a raised warm tile with a tabular countdown, an outline Stop action and a 4px terracotta meter.",
+      "html": "<div class=\"ds-tile\"><div class=\"ds-tile-row\"><span class=\"ds-strong\">Focusing</span><span class=\"ds-strong ds-num\">18:07 left</span><button type=\"button\" class=\"ds-outline\">Stop</button></div><div class=\"ds-meter\"><div class=\"ds-meter-fill\"></div></div></div>",
+      "css": ".ds-tile { width: 276px; padding: 10px 12px; border-radius: 16px; background: #1f1b19; color: oklch(97% 0.001 106.424); font: 400 11.5px/1.25 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; } .ds-tile-row { display: flex; align-items: center; gap: 6px; } .ds-strong { font-weight: 600; } .ds-num { margin-left: auto; font-variant-numeric: tabular-nums; } .ds-outline { margin: -4px -6px -4px 0; border: 1px solid rgb(255 255 255 / 0.15); border-radius: 9999px; padding: 4px 10px; background: transparent; color: oklch(70.9% 0.01 56.259); font: inherit; cursor: pointer; } .ds-outline:hover { border-color: transparent; background: rgb(255 255 255 / 0.1); color: oklch(97% 0.001 106.424); } .ds-meter { margin-top: 8px; height: 4px; border-radius: 9999px; background: rgb(255 255 255 / 0.1); } .ds-meter-fill { width: 28%; height: 4px; border-radius: 9999px; background: #d97757; }"
+    },
+    {
+      "name": "Focus Length Tile",
+      "kind": "button",
+      "refersTo": "focus-length-tile",
+      "description": "One-click focus lengths: raised warm tiles that invert to warm white on hover.",
+      "html": "<div class=\"ds-lengths\"><button type=\"button\" class=\"ds-len\"><span class=\"ds-len-n\">25</span><span class=\"ds-len-u\">min</span></button><button type=\"button\" class=\"ds-len\"><span class=\"ds-len-n\">45</span><span class=\"ds-len-u\">min</span></button></div>",
+      "css": ".ds-lengths { display: grid; grid-template-columns: repeat(2, 70px); gap: 6px; } .ds-len { border: 0; border-radius: 16px; padding: 12px 0; background: #1f1b19; color: oklch(97% 0.001 106.424); font-family: \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; cursor: pointer; } .ds-len-n { display: block; font-size: 18px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; } .ds-len-u { display: block; margin-top: 4px; font-size: 11px; color: oklch(70.9% 0.01 56.259); } .ds-len:hover { background: oklch(97% 0.001 106.424); color: #000; } .ds-len:hover .ds-len-u { color: rgb(0 0 0 / 0.6); }"
+    },
+    {
+      "name": "Session Row",
+      "kind": "custom",
+      "description": "A divider-free row: status dot, name, state label at the right. Amber pulses when the session needs you.",
+      "html": "<ul class=\"ds-sessions\"><li class=\"ds-row\"><span class=\"ds-dot ds-dot-wait\"></span><span>mobile-app-3</span><span class=\"ds-state ds-state-wait\">needs your OK</span></li><li class=\"ds-row\"><span class=\"ds-dot ds-dot-busy\"></span><span>api-server-12</span><span class=\"ds-state\">working</span></li><li class=\"ds-row\"><span class=\"ds-dot\"></span><span class=\"ds-idle\">docs-site-4</span><span class=\"ds-state\">ready · 12m ago</span></li></ul>",
+      "css": ".ds-sessions { list-style: none; margin: 0; width: 300px; padding: 8px 0; background: #13110f; color: oklch(97% 0.001 106.424); font: 400 12px/1.4 \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; } .ds-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; } .ds-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 9999px; background: oklch(44.4% 0.011 73.639); } .ds-dot-busy { background: #d97757; animation: ds-pulse 1.4s ease-in-out infinite; } .ds-dot-wait { background: oklch(82.8% 0.189 84.429); animation: ds-pulse 1.4s ease-in-out infinite; } .ds-idle { color: oklch(70.9% 0.01 56.259); } .ds-state { margin-left: auto; font-size: 11px; color: oklch(70.9% 0.01 56.259); } .ds-state-wait { font-weight: 600; color: oklch(82.8% 0.189 84.429); } @keyframes ds-pulse { 50% { opacity: 0.35; } } @media (prefers-reduced-motion: reduce) { .ds-dot { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Buddy in the Notch",
+    "overview": "This system covers the notch window itself: the 96 x 26 px pill hanging from the top edge of the screen and the 340 px panel it opens into, as rendered in the Electron window and mirrored by the landing page's demo. It does not describe the landing page's own marketing styling. The notch is a small piece of warm black hardware. Inside it lives the pixel mascot, which tells you what is happening in one plain sentence and shows it with a pose. Everything else in the panel is quieter than the buddy: two usage rings at the header corners, one line saying when each limit resets, a short session list, and three icon links at the foot.\n\nDensity is low and calm on purpose. Groups are made by spacing and by soft raised tiles, never by divider rules between rows or sections. Colour is rationed: terracotta belongs to the mascot and to progress, and amber, green and sky appear only when they mean a state. The only bright thing at rest is the buddy's black-on-white speech bubble. The type is Windows' own Segoe UI Variable, which keeps the notch feeling like part of the operating system; the buddy's sentence takes its Display cut, and everything else uses Text.\n\nMotion is a state signal, never decoration. The mascot breathes and blinks when idle, marches and flaps when an AI is working, waves when you are needed, hops when something is done, and closes its eyes for focus and sleep. Every animation is transform or opacity only, and all of it stops under reduced motion.",
+    "keyCharacteristics": [
+      "A warm black notch (340 px wide, at most 520 px tall) that grows out of a 96 x 26 px pill.",
+      "An 80 px mascot tile, tinted by state, with a white speech bubble and a 19 px sentence beside it.",
+      "Terracotta as the single brand colour, carried by the mascot, the rings, progress and toggles.",
+      "State colours (amber, green, sky) used only to mean needs you, done, and away or break.",
+      "No divider lines between rows or sections; spacing and raised tiles do the grouping.",
+      "Large, soft radii: 22 px for the notch and buddy tile, 16 px for raised tiles, full pills for controls."
+    ],
+    "rules": [
+      {
+        "name": "The One Bright Surface Rule",
+        "body": "At rest, the speech bubble is the only large light surface in the panel. Selected segments are a raised white/15 fill, never a white chip. Solid colour appears only on state actions the user is being asked to take.",
+        "section": "colors"
+      },
+      {
+        "name": "The State-Only Colour Rule",
+        "body": "Amber, green and sky mean needs you, done, and away or break. They are never used for decoration, branding or generic emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Brand Colour Rule",
+        "body": "Terracotta is the only brand colour. The Codex mark keeps its own lavender-to-blue gradient as an agent logo, but that gradient never spreads to the interface.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Loud Line Rule",
+        "body": "Only the buddy's sentence uses the Display cut and a size above 15px (the focus length numerals excepted). Every other line steps back.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Time Rule",
+        "body": "Countdowns and numerals that change in place (focus time left, focus lengths, usage percentages) use tabular figures so they never jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Spacing Groups Rule",
+        "body": "Rows and sections are never separated by divider lines. Use space, or a raised tile when a group needs a surface.",
+        "section": "layout"
+      },
+      {
+        "name": "The Fixed Frame Rule",
+        "body": "The panel never grows past 520 px. When content overflows, the session list gives way first; the buddy stage, rings and footer always stay visible.",
+        "section": "layout"
+      },
+      {
+        "name": "The No-Shadow Rule",
+        "body": "Surfaces never cast shadows. Raise a surface by stepping its fill, not by adding a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** let the buddy say the state: one plain sentence in the Display cut, one Muted Grey sub-line, and a pose that matches.",
+      "**Do** tint the buddy tile with the state (tile-amber, tile-green, tile-sky) and leave it on the Clay Tile when nothing needs attention.",
+      "**Do** keep the speech bubble the only light surface at rest; selected segments use a white/15 fill.",
+      "**Do** group with spacing and Raised Warm tiles (16 px radius) instead of lines.",
+      "**Do** make every control a full pill and every animation transform or opacity, stopped under `prefers-reduced-motion`.",
+      "**Do** keep the notch at 340 px wide and at most 520 px tall, letting only the session list scroll.",
+      "**Do** use tabular figures for anything that counts down or changes in place."
+    ],
+    "donts": [
+      "**Don't** draw divider lines between rows or sections.",
+      "**Don't** use amber, green or sky for anything but needs you, done, and away or break.",
+      "**Don't** add a second brand colour, or spread the Codex gradient beyond its logo.",
+      "**Don't** add shadows; raise a surface by stepping its fill.",
+      "**Don't** repeat the rings' numbers in tiles on the main view; the reset line says which ring is which and when it frees up.",
+      "**Don't** use text glyphs as icons; draw them in the stroke icon set.",
+      "**Don't** add motion that does not report a state."
+    ]
+  }
+}

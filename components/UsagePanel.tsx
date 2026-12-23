@@ -1,3 +1,5 @@
+import PanelHeader from './PanelHeader'
+
 import { formatReset } from '@/app/format'
 import type { NotchState, UsageData, UsageLimit } from '@/app/types'
 
@@ -37,21 +39,21 @@ function LimitList({ usage, now }: LimitListProps) {
             <li key={`${l.kind}-${l.scope}`}>
               <p className='flex justify-between'>
                 <span className='font-semibold'>{labelFor(l)}</span>
-                <span className={l.severity === 'normal' ? '' : 'text-amber-400'}>{Math.round(pct)}%</span>
+                <span className={`tabular-nums ${l.severity === 'normal' ? '' : 'text-amber-400'}`}>{Math.round(pct)}% used</span>
               </p>
-              <div className='my-1 h-1 rounded-full bg-white/15'>
-                <div className='h-1 rounded-full bg-white' style={{ width: `${pct}%` }} />
+              <div className='my-1 h-1 rounded-full bg-white/10'>
+                <div className={`h-1 rounded-full ${l.severity === 'normal' ? 'bg-[#d97757]' : 'bg-amber-400'}`} style={{ width: `${pct}%` }} />
               </div>
-              <p className='text-white/50'>{formatReset(l.resetsAt, now)}</p>
+              <p className='text-stone-400'>{formatReset(l.resetsAt, now)}</p>
             </li>
           )
         })}
-        {usage.limits.length === 0 && <li className='text-white/50'>No limits reported</li>}
+        {usage.limits.length === 0 && <li className='text-stone-400'>No limits reported yet</li>}
       </ul>
       {credits && (
-        <p className='mt-2 flex justify-between border-t border-white/10 pt-2'>
+        <p className='mt-3 flex justify-between'>
           <span className='font-semibold'>Extra usage</span>
-          <span className='text-white/60'>
+          <span className='text-stone-400'>
             {credits.enabled
               ? `${money(credits.used, credits.currency)} used${credits.limit !== null ? ` of ${money(credits.limit, credits.currency)}` : ''}`
               : `off${credits.reason ? ` (${credits.reason.replace(/_/g, ' ')})` : ''}`}
@@ -67,31 +69,33 @@ const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeri
 interface Props {
   state: NotchState
   now: number
+  onBack: () => void
 }
 
-export default function UsagePanel({ state, now }: Props) {
+export default function UsagePanel({ state, now, onBack }: Props) {
   const { usage, plan, updatedAt, error, agentUsage, settings } = state
   const codex = agentUsage.codex
 
   return (
-    <div className='border-t border-white/10 pb-3 pt-2 text-[11px] leading-tight'>
+    <div className='pb-4 pt-2.5 text-[11.5px] leading-tight'>
+      <PanelHeader title='Usage' onBack={onBack} />
       {settings.agents.claude && (
-        <section>
-          <p className='mb-2 flex justify-between text-white/50'>
+        <section className='mt-3 rounded-2xl bg-[#1f1b19] px-3 py-2.5'>
+          <p className='mb-2 flex justify-between text-stone-400'>
             <span>Claude · {plan ? titleCase(plan) : 'plan unknown'}</span>
-            <span>{updatedAt ? `updated ${time(updatedAt)}` : 'no data yet'}</span>
+            <span>{updatedAt ? `checked ${time(updatedAt)}` : 'not checked yet'}</span>
           </p>
           {usage && <LimitList usage={usage} now={now} />}
           {error && <p className='mt-2 text-center text-amber-400'>{error}</p>}
         </section>
       )}
       {settings.agents.codex && (
-        <section className={settings.agents.claude ? 'mt-3 border-t border-white/10 pt-2' : ''}>
-          <p className='mb-2 flex justify-between text-white/50'>
+        <section className={`rounded-2xl bg-[#1f1b19] px-3 py-2.5 ${settings.agents.claude ? 'mt-2' : 'mt-3'}`}>
+          <p className='mb-2 flex justify-between text-stone-400'>
             <span>Codex · {codex?.plan ? titleCase(codex.plan) : 'plan unknown'}</span>
-            <span>{codex ? `updated ${time(codex.updatedAt)}` : 'no data yet'}</span>
+            <span>{codex ? `checked ${time(codex.updatedAt)}` : 'not checked yet'}</span>
           </p>
-          {codex ? <LimitList usage={codex} now={now} /> : <p className='text-white/50'>No Codex usage found. Run a Codex turn first.</p>}
+          {codex ? <LimitList usage={codex} now={now} /> : <p className='text-stone-400'>No Codex usage yet. It shows up after you use Codex once.</p>}
         </section>
       )}
     </div>

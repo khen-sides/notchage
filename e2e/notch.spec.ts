@@ -62,8 +62,10 @@ test.describe('notch demo (/demo)', () => {
     await page.getByRole('button', { name: 'Start a Claude session' }).click()
     await expect(page.locator('.status-slot')).toContainText('1')
     await openNotch(page)
-    await expect(page.getByText('api-server-12')).toBeVisible()
+    // The buddy names the session too, so look in the session list.
+    await expect(page.getByRole('listitem').filter({ hasText: 'api-server-12' })).toBeVisible()
     await expect(page.getByText('working')).toBeVisible()
+    await expect(page.locator('.buddy')).toContainText('api-server-12 is on it')
 
     await page.getByRole('button', { name: 'Finish a session' }).click()
     await openNotch(page)
@@ -71,9 +73,9 @@ test.describe('notch demo (/demo)', () => {
     await expect(page.getByText('working')).toHaveCount(0)
   })
 
-  test('double-clicking a ring shows every limit for both agents', async ({ page }) => {
+  test('clicking a ring shows every limit for both agents', async ({ page }) => {
     await openNotch(page)
-    await page.locator('.ring-slot-l').dblclick()
+    await page.locator('.ring-slot-l').click()
     await expect(page.getByText('Claude · Team')).toBeVisible()
     await expect(page.getByText('5-hour session').first()).toBeVisible()
     await expect(page.getByText('Codex · Plus')).toBeVisible()
@@ -81,21 +83,21 @@ test.describe('notch demo (/demo)', () => {
 
   test('settings: position, display mode and the agent the rings follow', async ({ page }) => {
     await openNotch(page)
-    await page.getByRole('button', { name: '⚙ Settings' }).click()
+    await page.getByRole('button', { name: 'Settings' }).click()
 
-    await page.getByRole('group', { name: 'Position on the top edge' }).getByRole('button', { name: 'Right' }).click()
+    await page.getByRole('group', { name: 'Where on the screen' }).getByRole('button', { name: 'Right' }).click()
     const stage = await page.getByTestId('stage').boundingBox()
     const overlay = await page.getByTestId('overlay').boundingBox()
     expect(stage && overlay && Math.abs(stage.x + stage.width - 16 - (overlay.x + overlay.width))).toBeLessThan(2)
 
-    await page.getByRole('group', { name: 'Display' }).getByRole('button', { name: 'Always show' }).click()
+    await page.getByRole('group', { name: 'How it shows' }).getByRole('button', { name: 'Always open' }).click()
     await expect(page.locator(NOTCH)).toHaveAttribute('data-open', 'true')
-    // "Always show" stays open even with the pointer well away from it
+    // "Always open" stays open even with the pointer well away from it
     await glide(page, 300, 300)
     await page.waitForTimeout(700)
     await expect(page.locator(NOTCH)).toHaveAttribute('data-open', 'true')
 
-    await page.getByRole('group', { name: 'Rings show usage for' }).getByRole('button', { name: 'Codex' }).click()
+    await page.getByRole('group', { name: 'The two circles show' }).getByRole('button', { name: 'Codex limits' }).click()
     await expect(page.locator('svg.codex-logo')).toBeVisible()
     await expect(page.locator('svg.claude-logo')).toHaveCount(0)
   })
@@ -103,11 +105,23 @@ test.describe('notch demo (/demo)', () => {
   test('turning an agent off hides its sessions', async ({ page }) => {
     await page.getByRole('button', { name: 'Start a Codex session' }).click()
     await openNotch(page)
-    await expect(page.getByText('billing-service')).toBeVisible()
-    await page.getByRole('button', { name: '⚙ Settings' }).click()
-    await page.getByRole('group', { name: 'Agents to watch' }).getByRole('button', { name: 'Codex' }).click()
+    await expect(page.getByRole('listitem').filter({ hasText: 'billing-service' })).toBeVisible()
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await page.getByRole('tab', { name: 'Sessions' }).click()
+    await page.getByRole('group', { name: 'AI apps to watch' }).getByRole('button', { name: 'Codex' }).click()
     await page.getByRole('button', { name: 'Back' }).click()
     await expect(page.getByText('billing-service')).toHaveCount(0)
+  })
+
+  test('the focus timer starts, counts down in the notch, and stops', async ({ page }) => {
+    await openNotch(page)
+    await page.getByRole('button', { name: 'Focus timer' }).click()
+    await page.getByRole('group', { name: 'Focus length' }).getByRole('button', { name: /25/ }).click()
+    await expect(page.getByText('Focusing')).toBeVisible()
+    await expect(page.locator('.status-slot')).toContainText(/2[45]:\d\d/)
+    await page.getByRole('button', { name: 'Stop' }).click()
+    await expect(page.getByText('Focusing')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Focus timer' })).toBeVisible()
   })
 })
 

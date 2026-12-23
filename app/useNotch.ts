@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import type { NotchState, ResumeResult, Settings } from './types'
+import type { FocusAction, NotchState, ResumeResult, Settings } from './types'
 
 const DONE_MS = 6000
 const NOTE_MS = 6000
@@ -12,11 +12,12 @@ const DEFAULT_SETTINGS: Settings = {
   followSessions: true,
   alert: 'female',
   rememberClosed: true,
+  awayReminder: true,
   ringAgent: 'claude',
   agents: { claude: true, codex: true, opencode: true },
 }
 
-export type View = 'main' | 'details' | 'settings'
+export type View = 'main' | 'details' | 'settings' | 'focus'
 
 // Plain words for what happened when a session was clicked. Success is quiet apart from one line, since a terminal opens.
 export function resumeNote(result: ResumeResult): string | null {
@@ -112,6 +113,13 @@ export function useNotch() {
       if (mode === 'female' || mode === 'male') setTimeout(() => speak(['Hey'], mode, 'come back to your laptop', ''), 800)
     })
     const offBack = window.notch.onBack(() => setAway(false))
+    // Like the away reminder, the user set this timer, so it always chimes; the voice follows the setting.
+    const offFocusEnd = window.notch.onFocusEnd((from) => {
+      const mode = alertRef.current
+      chime()
+      if (mode !== 'female' && mode !== 'male') return
+      setTimeout(() => (from === 'focus' ? speak(['Focus time'], mode, 'is over. Take a break', '') : speak(['Your break'], mode, 'is over', '')), 800)
+    })
     const offExpand = window.notch.onExpand(() => setExpanded(true))
     const offCollapse = window.notch.onCollapse(() => {
       setExpanded(false)
@@ -125,6 +133,7 @@ export function useNotch() {
       offWaiting()
       offAway()
       offBack()
+      offFocusEnd()
       offExpand()
       offCollapse()
       clearInterval(tick)
@@ -141,10 +150,24 @@ export function useNotch() {
     return () => observer.disconnect()
   }, [])
 
+  // The countdown needs a 1s clock while a timer runs; tick at once so a new 25:00 never starts as 25:30.
+  const counting = state.focus?.phase === 'focus' || state.focus?.phase === 'break'
+  useEffect(() => {
+    if (!counting) return
+    setNow(Date.now())
+    const tick = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(tick)
+  }, [counting, state.focus?.endsAt])
+
   const open = expanded || state.settings.display === 'always'
 
-  function toggleDetails() {
-    setView((v) => (v === 'details' ? 'main' : 'details'))
+  function openDetails() {
+    setView('details')
+  }
+
+  function focus(action: FocusAction, minutes?: number) {
+    window.notch.focus(action, minutes)
+    setView('main')
   }
 
   function showNote(text: string | null) {
@@ -161,5 +184,5 @@ export function useNotch() {
     window.notch.forgetSession(id)
   }
 
-  return { state, now, open, done, away, view, setView, toggleDetails, notchRef, note, resume, forget }
+  return { state, now, open, done, away, view, setView, openDetails, notchRef, note, resume, forget, focus }
 }

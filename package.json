@@ -9,7 +9,7 @@
     "start": "next build && electron .",
     "dist": "next build && electron-builder --win",
     "dist:linux": "next build && electron-builder --linux",
-    "test": "node --test electron/usage.test.js electron/sessions.test.js electron/hover.test.js electron/settings.test.js electron/providers/providers.test.js electron/static-server.test.js electron/closed.test.js electron/resume.test.js",
+    "test": "node --test electron/usage.test.js electron/sessions.test.js electron/hover.test.js electron/settings.test.js electron/focus.test.js electron/providers/providers.test.js electron/static-server.test.js electron/closed.test.js electron/resume.test.js app/buddy.test.ts app/pill.test.ts",
     "test:e2e": "playwright test",
     "demo": "next build && playwright test -c playwright.demo.config.ts && node scripts/finish-demo.js && next build",
     "release": "npm run dist && node scripts/copy-installer.js && next build",

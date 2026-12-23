@@ -1,8 +1,24 @@
+/* Every size change of the notch is a damped spring, like a physical shape settling, never a timed slide.
+   The curves are real spring solutions sampled into CSS linear(): response is the spring's period, damping 1 means
+   no overshoot. Each duration below is that spring's settle time. useHeightMorph reads --spring-settle too. */
 .notch {
+  /* close: response 0.42s, damping 0.92, settles in 422 ms, peak 1 */
+  --spring-close: linear(0, 0.008, 0.0295, 0.0612, 0.1006, 0.1452, 0.1934, 0.2436, 0.2946, 0.3455, 0.3955, 0.444, 0.4906, 0.535, 0.577, 0.6165, 0.6534, 0.6876, 0.7193, 0.7485, 0.7752, 0.7997, 0.822, 0.8422, 0.8605, 0.877, 0.8918, 0.9052, 0.9171, 0.9277, 0.9371, 0.9455, 0.9529, 0.9595, 0.9652, 0.9703, 0.9747, 0.9786, 0.9819, 0.9848, 0.9874, 0.9895, 0.9914, 0.993, 0.9944, 0.9955, 0.9965, 0.9973, 1);
+  /* bouncy: response 0.5s, damping 0.62, settles in 784 ms, peak 1.0831 */
+  --spring-bouncy: linear(0, 0.0193, 0.0706, 0.1449, 0.2341, 0.3317, 0.4321, 0.531, 0.6251, 0.7119, 0.7899, 0.8582, 0.9163, 0.9645, 1.0032, 1.0331, 1.055, 1.07, 1.079, 1.0831, 1.0831, 1.0801, 1.0748, 1.0679, 1.06, 1.0517, 1.0433, 1.0352, 1.0277, 1.0208, 1.0146, 1.0094, 1.0049, 1.0013, 0.9984, 0.9963, 0.9947, 0.9937, 0.9932, 0.993, 0.9932, 0.9935, 0.994, 0.9946, 0.9953, 0.996, 0.9967, 0.9974, 1);
+  /* settle: response 0.42s, damping 0.78, settles in 529 ms, peak 1.0199 */
+  --spring-settle: linear(0, 0.0125, 0.0457, 0.0943, 0.1535, 0.2195, 0.2892, 0.3601, 0.4302, 0.498, 0.5625, 0.6228, 0.6784, 0.7292, 0.7749, 0.8156, 0.8515, 0.8828, 0.9098, 0.9328, 0.9522, 0.9684, 0.9817, 0.9923, 1.0008, 1.0073, 1.0122, 1.0156, 1.0179, 1.0193, 1.0199, 1.0198, 1.0194, 1.0185, 1.0174, 1.0162, 1.0148, 1.0134, 1.012, 1.0106, 1.0093, 1.008, 1.0069, 1.0058, 1.0049, 1.004, 1.0033, 1.0026, 1);
+  /* smooth: response 0.45s, damping 1, settles in 606 ms, peak 1 */
+  --spring-smooth: linear(0, 0.0138, 0.0493, 0.0991, 0.1576, 0.2207, 0.2854, 0.3496, 0.4117, 0.4707, 0.526, 0.5772, 0.6243, 0.6672, 0.7061, 0.741, 0.7724, 0.8004, 0.8252, 0.8473, 0.8668, 0.884, 0.8991, 0.9123, 0.9239, 0.9341, 0.9429, 0.9506, 0.9574, 0.9632, 0.9682, 0.9726, 0.9764, 0.9797, 0.9826, 0.985, 0.9871, 0.9889, 0.9905, 0.9919, 0.993, 0.994, 0.9949, 0.9956, 0.9963, 0.9968, 0.9973, 0.9977, 1);
+  /* content: response 0.4s, damping 0.82, settles in 514 ms, peak 1.0111 */
+  --spring-content: linear(0, 0.0129, 0.047, 0.0965, 0.1563, 0.2224, 0.2919, 0.362, 0.431, 0.4974, 0.5601, 0.6186, 0.6724, 0.7213, 0.7653, 0.8045, 0.8391, 0.8693, 0.8954, 0.9178, 0.9369, 0.9529, 0.9662, 0.9771, 0.986, 0.9931, 0.9986, 1.0028, 1.006, 1.0082, 1.0097, 1.0106, 1.011, 1.0111, 1.0108, 1.0104, 1.0098, 1.0091, 1.0083, 1.0076, 1.0068, 1.006, 1.0053, 1.0046, 1.004, 1.0034, 1.0029, 1.0024, 1);
+
   border-radius: 0 0 22px 22px;
-  clip-path: inset(0 102px calc(100% - 26px) 102px round 0 0 13px 13px);
+  /* (340 - 96) / 2: the 96 px pill, centered. */
+  clip-path: inset(0 122px calc(100% - 26px) 122px round 0 0 13px 13px);
+  /* Back to the pill: a firm spring, so a tall panel folds up without squashing the pill on landing. */
   transition:
-    clip-path 180ms ease-out,
+    clip-path 422ms var(--spring-close),
     opacity 180ms ease-out;
 }
 
@@ -13,24 +29,52 @@
 
 .notch[data-open='true'] {
   clip-path: inset(0 0 0 0 round 0 0 22px 22px);
+  /* Opening pours down and out from the pill with no bounce: an overshoot past the window edge could not be seen anyway. */
+  transition:
+    clip-path 606ms var(--spring-smooth),
+    opacity 180ms ease-out;
 }
 
-/* Away reminder: the minimized pill widens to fit its label, and shows even in "on hover" mode. */
-.notch[data-away='true']:not([data-open='true']) {
-  clip-path: inset(0 52px calc(100% - 26px) 52px round 0 0 13px 13px);
+/* The settings and long session lists scroll: a slim dark bar, never the wide light Windows one with arrows. */
+.notch ::-webkit-scrollbar {
+  width: 4px;
+  height: 0;
+}
+
+.notch ::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.25);
+}
+
+.notch ::-webkit-scrollbar-track,
+.notch ::-webkit-scrollbar-button {
+  display: none;
+  background: transparent;
+}
+
+/* Notifications (done, needs you, come back, focus done, break over): the minimized pill widens to fit the label, and shows even in "on hover" mode. */
+.notch[data-wide='true']:not([data-open='true']) {
+  /* 268 x 30 px: the label sits 18 px in from each end, and the pill grows a little taller too, like a drop swelling. */
+  clip-path: inset(0 36px calc(100% - 30px) 36px round 0 0 15px 15px);
   opacity: 1;
+}
+
+.notch[data-wide='true']:not([data-open='true']) .status-slot {
+  transform: translateY(-8px);
 }
 
 /* Minimized: a 96x26 pill showing only the logo. On hover the rings fade in and slide to the corners (px-9 header padding = 36px). */
 .ring-slot,
 .status-slot {
   transition:
-    transform 180ms ease-out,
-    opacity 180ms ease-out;
+    transform 514ms var(--spring-content),
+    opacity 220ms ease-out,
+    filter 220ms ease-out;
 }
 
 .ring-slot {
   opacity: 0;
+  filter: blur(3px);
 }
 
 .status-slot {
@@ -39,6 +83,7 @@
 
 .notch[data-open='true'] .ring-slot {
   opacity: 1;
+  filter: none;
 }
 
 .notch[data-open='true'] .status-slot {
@@ -51,10 +96,6 @@
 
 .notch[data-open='true'] .ring-slot-r {
   transform: translateX(36px);
-}
-
-.notch:not([data-open='true']) .done-label {
-  display: none;
 }
 
 .dot-busy {
@@ -167,8 +208,197 @@
   }
 }
 
+/* Open on the main view the buddy below speaks for the state, so the small header logo steps aside. */
+.notch[data-open='true'][data-view='main'] .status-slot {
+  opacity: 0;
+}
+
+/* The mascot's poses, in the buddy tile and in the pill alike: the same parts moved differently per state. transform only. */
+/* A slower breath in the big tile; working keeps the header's quick march. */
+.buddy:not([data-pose='working']) .claude-logo {
+  animation-duration: 3.4s;
+}
+
+/* The sentence is the loudest line in the panel, so it takes Windows' display cut. */
+.buddy-text {
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+}
+
+[data-pose='waving'] .claude-logo .arm-r {
+  transform-origin: 0% 50%;
+  animation: buddy-wave 0.45s ease-in-out infinite alternate;
+}
+
+[data-pose='cheer'] .claude-logo {
+  animation: buddy-hop 0.9s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+
+[data-pose='cheer'] .claude-logo .arm-l {
+  transform-origin: 100% 50%;
+  transform: rotate(40deg);
+}
+
+[data-pose='cheer'] .claude-logo .arm-r {
+  transform-origin: 0% 50%;
+  transform: rotate(-40deg);
+}
+
+[data-pose='focus'] .claude-logo .eye,
+[data-pose='sleep'] .claude-logo .eye {
+  animation: none;
+  transform: scaleY(0.25);
+}
+
+[data-pose='sleep'] .claude-logo {
+  animation: logo-bob 5s ease-in-out infinite;
+}
+
+/* A new bubble pops in from the mascot's side so a change of state is noticed. */
+.buddy-bubble {
+  transform-origin: 0% 100%;
+  animation: bubble-pop 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes buddy-wave {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(-70deg);
+  }
+}
+
+@keyframes buddy-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    /* Of the mascot's own height, so it is a big hop in the tile and a small one in the pill. */
+    transform: translateY(-15%);
+  }
+}
+
+@keyframes bubble-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* A notification swells the pill with a bouncy spring: it overshoots a few px past its width and settles. */
+.notch[data-wide='true']:not([data-open='true']) {
+  transition:
+    clip-path 784ms var(--spring-bouncy),
+    opacity 180ms ease-out;
+}
+
+/* Opening: the panel's rows come out of focus and drop into place one after another, just behind the growing edge. */
+.notch[data-open='true'] .view-in > * {
+  animation: view-in 514ms var(--spring-content) both;
+}
+
+.notch[data-open='true'] .view-in > :nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.notch[data-open='true'] .view-in > :nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.notch[data-open='true'] .view-in > :nth-child(4) {
+  animation-delay: 105ms;
+}
+
+.notch[data-open='true'] .view-in > :nth-child(n + 5) {
+  animation-delay: 140ms;
+}
+
+/* Closing: the rows blur away as the shape folds up, so nothing is seen being cut off by the edge. */
+.notch:not([data-open='true']) .view-in {
+  opacity: 0;
+  filter: blur(4px);
+  transition:
+    opacity 160ms ease-out,
+    filter 160ms ease-out;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-10px) scale(0.97);
+  }
+}
+
+/* The pill's label unrolls out of the mascot as the pill grows: it starts small and blurred at the mascot's side
+   and is revealed left to right. */
+.pill-label {
+  transform-origin: left center;
+  animation: pill-unroll 560ms 90ms var(--spring-content) both;
+}
+
+/* When it clears, the mascot swallows it: the text accelerates into the mascot's side, shrinking and fading,
+   the mascot gulps, and only then does the pill shrink (SWALLOW_MS in NotchView.tsx). */
+.pill-label[data-leaving='true'] {
+  animation: pill-swallow 360ms cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
+}
+
+.pill-gulp {
+  animation: pill-gulp 360ms ease-in-out;
+}
+
+@keyframes pill-unroll {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-14px) scale(0.5);
+  }
+}
+
+@keyframes pill-swallow {
+  to {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateX(-20px) scale(0.1, 0.4);
+  }
+}
+
+@keyframes pill-gulp {
+  0%,
+  45% {
+    transform: none;
+  }
+  72% {
+    transform: scale(1.25, 0.8);
+  }
+  88% {
+    transform: scale(0.92, 1.1) translateY(-1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* The busy count pops when a session starts or ends. */
+.count-pop {
+  display: inline-block;
+  animation: count-pop 784ms var(--spring-bouncy);
+}
+
+@keyframes count-pop {
+  from {
+    opacity: 0.4;
+    transform: scale(1.6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .notch,
+  .notch[data-open='true'],
+  .notch[data-wide='true']:not([data-open='true']),
+  .notch:not([data-open='true']) .view-in,
   .ring-slot,
   .status-slot {
     transition: none;
@@ -178,7 +408,17 @@
   .claude-logo,
   .claude-logo *,
   .codex-logo,
-  .codex-logo * {
+  .codex-logo *,
+  .buddy-bubble,
+  .pill-label,
+  .pill-gulp,
+  .count-pop,
+  .view-in > * {
     animation: none !important;
+  }
+
+  /* Without motion the wave still reads as a raised arm. */
+  [data-pose='waving'] .claude-logo .arm-r {
+    transform: rotate(-60deg);
   }
 }

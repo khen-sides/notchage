@@ -45,7 +45,7 @@ export default function StaticNotch({ frame, now }: Props) {
         done={frame === 'done' ? ['api-server-12'] : null}
         view={VIEWS[frame]}
         setView={noop}
-        toggleDetails={noop}
+        openDetails={noop}
         onSettingsChange={noop}
       />
     </div>

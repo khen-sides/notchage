@@ -8,8 +8,8 @@ type Frame = 'main' | 'details' | 'settings' | 'done'
 
 const FRAMES: { frame: Frame; caption: string }[] = [
   { frame: 'main', caption: 'Rest the pointer on the pill and it opens: both limits, when they reset, and every session with its state.' },
-  { frame: 'details', caption: 'Double-click a ring for every limit, your plan and, when it applies, extra usage. Codex sits below Claude.' },
-  { frame: 'settings', caption: 'Settings live in the notch itself: display mode, side of the screen, which agent the rings follow, which agents to watch.' },
+  { frame: 'details', caption: 'Click a ring for every limit, your plan and, when it applies, extra usage. Codex sits below Claude.' },
+  { frame: 'settings', caption: 'Settings live in the notch itself: how it shows, where on the screen, which agent the circles follow, which agents to watch.' },
   { frame: 'done', caption: 'When a session finishes you get a chime, the session name spoken aloud, and a green label.' },
 ]
 

@@ -44,7 +44,7 @@ const footerButton = 'flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-
 export default function NotchView({ state, now, open, done, away, view, setView, openDetails, onSettingsChange, onFocus = noop, note, onResume, onForget, notchRef }: NotchViewProps) {
   const localRef = useRef<HTMLDivElement>(null)
   const ref = notchRef ?? localRef
-  useHeightMorph(ref, open)
+  useHeightMorph(ref, open, view)
   const { usage, error, sessions, closed, agentUsage, settings, focus } = state
   const busy = sessions.filter((s) => s.status === 'busy').length
   const waiting = sessions.filter((s) => s.status === 'waiting').map((s) => s.name)

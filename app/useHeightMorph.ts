@@ -7,9 +7,14 @@ const DURATION = 529 // the settle time of --spring-settle in notch-ui.css
 // The open notch springs between heights (main to Settings, a session arriving, the focus bar) instead of jumping.
 // The box takes its new height at once; a clip-path animation reveals the extra space, or, when shrinking, the box
 // is held at its old height for a moment while the clip folds the bottom up to the new edge.
-export function useHeightMorph(ref: RefObject<HTMLDivElement | null>, open: boolean) {
+//
+// A click that opens a shorter screen (Settings from the footer) does not shrink it at all: the notch keeps its
+// size until it closes, so it never slips out from under the pointer that clicked and closes on its own.
+export function useHeightMorph(ref: RefObject<HTMLDivElement | null>, open: boolean, view: string) {
   const last = useRef(0)
   const morph = useRef<Animation | null>(null)
+  const floor = useRef(0)
+  const lastView = useRef(view)
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -17,17 +22,23 @@ export function useHeightMorph(ref: RefObject<HTMLDivElement | null>, open: bool
     if (!open) {
       // Closing has its own spring in CSS; a running morph would hold the clip-path against it.
       morph.current?.cancel()
+      floor.current = 0
       el.style.minHeight = ''
       last.current = el.offsetHeight
+      lastView.current = view
       return
     }
-    const hold = el.style.minHeight
+    const holding = el.style.minHeight
     el.style.minHeight = ''
-    const height = el.offsetHeight
+    const natural = el.offsetHeight
+    if (view !== lastView.current && natural < last.current) floor.current = Math.max(floor.current, last.current)
+    lastView.current = view
+    const height = Math.max(natural, floor.current)
+    if (height > natural) el.style.minHeight = `${height}px`
     const from = last.current
     last.current = height
     if (height === from) {
-      el.style.minHeight = hold
+      if (holding) el.style.minHeight = holding
       return
     }
     morph.current?.cancel()
@@ -41,7 +52,7 @@ export function useHeightMorph(ref: RefObject<HTMLDivElement | null>, open: bool
     el.style.minHeight = `${from}px`
     const shrink = el.animate({ clipPath: [`inset(0 0 0 0 ${RADIUS})`, `inset(0 0 ${from - height}px 0 ${RADIUS})`] }, { duration: DURATION, easing, fill: 'forwards' })
     shrink.onfinish = () => {
-      el.style.minHeight = ''
+      el.style.minHeight = floor.current ? `${floor.current}px` : ''
       shrink.cancel()
     }
     morph.current = shrink

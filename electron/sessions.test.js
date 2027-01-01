@@ -3,6 +3,7 @@ const assert = require('node:assert')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
+const { transcriptPath } = require('./closed')
 const { readSessions } = require('./sessions')
 
 function setup(files) {
@@ -30,6 +31,31 @@ test('a session paused on a permission prompt is waiting, not idle, and sorts fi
   })
   const r = readSessions(dir, () => true)
   assert.deepStrictEqual(r.map((s) => [s.name, s.status, s.waitingFor]), [['asking', 'waiting', 'approve Bash'], ['busy', 'busy', '']])
+})
+
+test('an idle session is busy while a background subagent runs', () => {
+  const now = Date.now()
+  const running = { requestShape: 'background' }
+  const statusWith = (meta, { status = 'idle', activeAt = now, startedAt = now - 3600_000 } = {}) => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'notch-home-'))
+    const sub = path.join(transcriptPath('s1', 'C:\\work\\api', home).replace('.jsonl', ''), 'subagents')
+    fs.mkdirSync(sub, { recursive: true })
+    fs.writeFileSync(path.join(sub, 'agent-a.meta.json'), typeof meta === 'string' ? meta : JSON.stringify(meta))
+    fs.writeFileSync(path.join(sub, 'agent-a.jsonl'), '')
+    fs.utimesSync(path.join(sub, 'agent-a.jsonl'), activeAt / 1000, activeAt / 1000)
+    const dir = setup({ '1.json': JSON.stringify({ pid: 1, sessionId: 's1', cwd: 'C:\\work\\api', status, startedAt }) })
+    return readSessions(dir, () => true, home).map((s) => s.status)
+  }
+  assert.deepStrictEqual(statusWith(running), ['busy'])
+  assert.deepStrictEqual(statusWith({ ...running, finished: true }), ['idle'])
+  assert.deepStrictEqual(statusWith(running, { status: 'waiting' }), ['waiting'])
+  // cut off when an earlier process of this session ended
+  assert.deepStrictEqual(statusWith(running, { activeAt: now - 60_000, startedAt: now - 30_000 }), ['idle'])
+  // silent too long
+  assert.deepStrictEqual(statusWith(running, { activeAt: now - 20 * 60_000 }), ['idle'])
+  // an older Claude Code, which never marks a subagent finished
+  assert.deepStrictEqual(statusWith({ agentType: 'Explore' }), ['idle'])
+  assert.deepStrictEqual(statusWith('{ half written'), ['idle'])
 })
 
 test('missing directory gives an empty list', () => {

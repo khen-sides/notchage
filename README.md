@@ -113,7 +113,7 @@ The notch is no longer Claude-only. Each agent has its own reader, and all of th
 | | Claude Code | Codex | OpenCode |
 |---|---|---|---|
 | **Sessions** | `~/.claude/sessions/<pid>.json`, live processes only, real busy/idle status | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` written in the last 30 min | `session` table in `~/.local/share/opencode/opencode.db`, updated in the last 30 min |
-| **"Working"** | The session file says `busy` | The log file was written in the last 20 s | The session row was updated in the last 2 min |
+| **"Working"** | The session file says `busy`, or one of its subagents is still running | The log file was written in the last 20 s | The session row was updated in the last 2 min |
 | **Usage rings** | Yes (status line feed, endpoint fallback) | Yes, from the limits Codex records in its own logs | **No**: OpenCode's plan limits need its own credentials, which the notch does not read |
 | **Done alert** | Yes | Yes | Yes |
 
@@ -163,9 +163,10 @@ Notes: the file only updates when a Claude Code session is replying. It carries 
 
 ### Sessions
 - Claude Code writes one file per running session to `%USERPROFILE%\.claude\sessions\<pid>.json`, with the name, folder and a `busy` or `idle` status.
+- That status is only the main conversation's: it goes idle while background subagents still work. So for an idle session the app also reads the small `agent-*.meta.json` files in the session's `subagents` folder under `~/.claude/projects`, and shows "working" until each one is marked finished. A subagent with no activity for 15 minutes is treated as stopped. Older Claude Code versions that do not mark subagents finished keep the plain status.
 - The app reads those files every 5 seconds (local files only, no network). Dead processes are dropped.
 - The same folder holds `.key` files. **They are secrets and are never opened.**
-- "Done" means the same session changed from busy to idle. A session that disappears (closed) does not count as done.
+- "Done" means the same session changed from busy to idle, so it waits for background subagents too. A session that disappears (closed) does not count as done.
 - There is no "needs permission" state: the session files only say busy or idle. Detecting permission prompts would need Claude Code hooks, which are not set up.
 
 ### Closed sessions and resuming them

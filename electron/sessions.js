@@ -1,8 +1,11 @@
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
+const { transcriptPath } = require('./closed')
 
 const SESSIONS_DIR = path.join(os.homedir(), '.claude', 'sessions')
+// shortcut: a subagent silent for this long counts as dead, raise it if one command inside a subagent can run longer.
+const SUBAGENT_QUIET_MS = 15 * 60 * 1000
 
 function pidAlive(pid) {
   try {
@@ -13,9 +16,33 @@ function pidAlive(pid) {
   }
 }
 
+// A session's own status goes idle while its background subagents still work. Claude Code keeps a small
+// agent-<id>.meta.json per subagent and adds `finished` to it at the end. Versions that never write `finished` do not
+// write `requestShape` either, so their subagents are skipped instead of looking busy after they end.
+function hasRunningSubagent(s, home, now = Date.now()) {
+  try {
+    const dir = path.join(transcriptPath(s.sessionId, s.cwd, home).slice(0, -'.jsonl'.length), 'subagents')
+    return fs.readdirSync(dir).some((n) => {
+      if (!n.endsWith('.meta.json')) return false
+      try {
+        // Only the transcript's time is read. One from before this process started was cut off with the old process.
+        const activeAt = fs.statSync(path.join(dir, n.replace('.meta.json', '.jsonl'))).mtimeMs
+        if (activeAt < (s.startedAt || 0) || now - activeAt > SUBAGENT_QUIET_MS) return false
+        const meta = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'))
+        return 'requestShape' in meta && !meta.finished
+      } catch {
+        return false
+      }
+    })
+  } catch {
+    // no subagents folder: the session never started one
+    return false
+  }
+}
+
 // Claude Code writes one <pid>.json per running session; `.key` files beside them are secrets and are never opened.
 // shortcut: a recycled PID can show a dead session as alive, compare procStart if that ever happens.
-function readSessions(dir = SESSIONS_DIR, isAlive = pidAlive) {
+function readSessions(dir = SESSIONS_DIR, isAlive = pidAlive, home = os.homedir()) {
   let names
   try {
     names = fs.readdirSync(dir).filter((n) => n.endsWith('.json'))
@@ -37,7 +64,7 @@ function readSessions(dir = SESSIONS_DIR, isAlive = pidAlive) {
         name: s.name || path.basename(s.cwd || '') || String(s.pid),
         cwd: s.cwd || '',
         // 'waiting' is a turn paused on the user (a permission prompt, a question); waitingFor says what for, e.g. "approve Bash"
-        status: s.status === 'busy' || s.status === 'waiting' ? s.status : 'idle',
+        status: s.status === 'busy' || s.status === 'waiting' ? s.status : hasRunningSubagent(s, home) ? 'busy' : 'idle',
         waitingFor: typeof s.waitingFor === 'string' ? s.waitingFor : '',
         entrypoint: s.entrypoint || '',
         updatedAt: s.updatedAt || 0,

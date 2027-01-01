@@ -28,7 +28,8 @@ export default function PrivacyPage() {
         <h2 className='mt-12 text-2xl'>What it reads on your PC</h2>
         <ul className='mt-4 grid gap-3'>
           <li>
-            <strong className='text-ink'>Claude Code:</strong> the session files in <code className={code}>~\.claude\sessions</code> (the session name, its folder, and whether it is working), the optional usage file{' '}
+            <strong className='text-ink'>Claude Code:</strong> the session files in <code className={code}>~\.claude\sessions</code> (the session name, its folder, and whether it is working), the small subagent status files in{' '}
+            <code className={code}>~\.claude\projects</code> (whether a background subagent is still running), the optional usage file{' '}
             <code className={code}>~\.claude\notch-usage.json</code> that a status line script you add yourself writes, and the Claude Code login file <code className={code}>~\.claude\.credentials.json</code>.
           </li>
           <li>
